@@ -1,0 +1,224 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.wrap { padding: 1rem 0; display: flex; flex-direction: column; gap: 20px; }
+
+.phase-card {
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg);
+  background: var(--color-background-primary);
+  overflow: hidden;
+}
+.phase-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid var(--color-border-tertiary);
+  cursor: pointer;
+}
+.phase-badge {
+  font-size: 11px; font-weight: 500; padding: 3px 10px;
+  border-radius: 20px; flex-shrink: 0;
+}
+.badge-now { background: var(--color-background-success); color: var(--color-text-success); }
+.badge-soon { background: var(--color-background-warning); color: var(--color-text-warning); }
+.badge-later { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.phase-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); flex: 1; }
+.phase-sub { font-size: 12px; color: var(--color-text-secondary); }
+.chevron { font-size: 16px; color: var(--color-text-tertiary); transition: transform .2s; }
+.chevron.open { transform: rotate(180deg); }
+
+.phase-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.phase-body.hidden { display: none; }
+
+.item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px 12px;
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-md);
+  border: 0.5px solid var(--color-border-tertiary);
+}
+.item-icon { font-size: 16px; color: var(--color-text-secondary); margin-top: 1px; flex-shrink: 0; }
+.item-label { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.item-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.5; }
+.item-tag {
+  display: inline-block; font-size: 11px; padding: 1px 7px;
+  border-radius: 20px; margin-top: 4px;
+  background: var(--color-background-danger); color: var(--color-text-danger);
+}
+.item-tag.ok { background: var(--color-background-success); color: var(--color-text-success); }
+.item-tag.warn { background: var(--color-background-warning); color: var(--color-text-warning); }
+
+.ask-btn {
+  font-size: 12px; color: var(--color-text-info);
+  background: none; border: none; cursor: pointer; padding: 0;
+  margin-top: 4px; text-align: left;
+}
+.ask-btn:hover { text-decoration: underline; }
+
+.divider { font-size: 11px; font-weight: 500; color: var(--color-text-tertiary); padding: 2px 0 4px; letter-spacing: 0.04em; }
+</style>
+
+<div class="wrap">
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-badge badge-now">今すぐ — POC</span>
+      <div style="flex:1">
+        <div class="phase-title">バイブコーディング → 社内サーバで即動かす</div>
+        <div class="phase-sub">EUC から Ubuntu へ。知識なくても動く最小構成</div>
+      </div>
+      <i class="ti ti-chevron-down chevron open" aria-hidden="true"></i>
+    </div>
+    <div class="phase-body">
+      <div class="divider">やること</div>
+
+      <div class="item">
+        <i class="ti ti-server-2 item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">Caddy だけ入れる</div>
+          <div class="item-desc">リバースプロキシ + HTTPS が1コマンドで完了。Nginx より設定ミスが起きにくい。</div>
+          <span class="item-tag ok">難易度: 低</span>
+          <button class="ask-btn" onclick="sendPrompt('Caddy の最小インストール手順を教えて')">詳細を聞く ↗</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-shield item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">UFW で社内 IP のみ許可</div>
+          <div class="item-desc">外からは一切アクセス不可。コマンド3行で完了。</div>
+          <span class="item-tag ok">難易度: 低</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-brand-python item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">アプリは systemd で起動</div>
+          <div class="item-desc">サーバ再起動後も自動復旧。FastAPI / Streamlit / Next.js いずれも同じパターン。</div>
+          <span class="item-tag ok">難易度: 低</span>
+        </div>
+      </div>
+
+      <div class="divider">やらなくていいこと（今は）</div>
+
+      <div class="item">
+        <i class="ti ti-x item-icon" style="color:var(--color-text-danger)" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">Docker / コンテナ化</div>
+          <div class="item-desc">情報部門が検討中。POC 段階では追加の複雑さになるだけ。今は素の Python/Node で十分。</div>
+          <span class="item-tag">今は不要</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-x item-icon" style="color:var(--color-text-danger)" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">Let's Encrypt 公開証明書</div>
+          <div class="item-desc">社内限定なら <code style="font-size:11px;background:var(--color-background-tertiary);padding:1px 4px;border-radius:3px">tls internal</code> で十分。公開 CA 不要。</div>
+          <span class="item-tag">今は不要</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-x item-icon" style="color:var(--color-text-danger)" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">ユーザー認証・SSO</div>
+          <div class="item-desc">使用者が限定されており社内 IP 制限があれば POC では十分。</div>
+          <span class="item-tag">今は不要</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-badge badge-soon">次のステップ — 安定運用</span>
+      <div style="flex:1">
+        <div class="phase-title">使いながら少しずつ整える</div>
+        <div class="phase-sub">POC が動いたら追加する項目</div>
+      </div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="phase-body hidden">
+
+      <div class="item">
+        <i class="ti ti-key item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">Caddy Basic 認証</div>
+          <div class="item-desc">Caddyfile に数行追加するだけでパスワード保護できる。使用者限定に有効。</div>
+          <span class="item-tag warn">優先度: 中</span>
+          <button class="ask-btn" onclick="sendPrompt('Caddy で Basic 認証を設定する方法を教えて')">詳細を聞く ↗</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-clock item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">systemd timer でバックアップ</div>
+          <div class="item-desc">深夜に /opt 以下を tar.gz で保存するだけ。cron より管理しやすい。</div>
+          <span class="item-tag warn">優先度: 中</span>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-refresh item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">unattended-upgrades</div>
+          <div class="item-desc">セキュリティパッチのみ自動適用。設定後は放置でOK。</div>
+          <span class="item-tag warn">優先度: 中</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-card">
+    <div class="phase-header" onclick="toggle(this)">
+      <span class="phase-badge badge-later">情報部門と検討 — 将来</span>
+      <div style="flex:1">
+        <div class="phase-title">クラウド移行 / コンテナ化</div>
+        <div class="phase-sub">POC の知見をもとに判断する</div>
+      </div>
+      <i class="ti ti-chevron-down chevron" aria-hidden="true"></i>
+    </div>
+    <div class="phase-body hidden">
+
+      <div class="item">
+        <i class="ti ti-brand-docker item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">Docker / Docker Compose</div>
+          <div class="item-desc">POC が systemd で動いていれば Dockerfile 化は比較的簡単。まず動かしてから移行。</div>
+          <button class="ask-btn" onclick="sendPrompt('systemd で動いているアプリを Docker に移行する手順を教えて')">移行手順を聞く ↗</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-cloud item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">クラウド移行（AWS / Azure / GCP）</div>
+          <div class="item-desc">社内 LAN 前提が変わるならクラウド VPN や VPC 設計が必要。情報部門主導で。</div>
+        </div>
+      </div>
+
+      <div class="item">
+        <i class="ti ti-versions item-icon" aria-hidden="true"></i>
+        <div>
+          <div class="item-label">CI/CD パイプライン</div>
+          <div class="item-desc">バイブコーディングの成果物を自動でデプロイ。GitHub Actions + サーバへの SSH デプロイが最小構成。</div>
+          <button class="ask-btn" onclick="sendPrompt('GitHub Actions でサーバに自動デプロイする方法を教えて')">詳細を聞く ↗</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function toggle(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.chevron');
+  body.classList.toggle('hidden');
+  chevron.classList.toggle('open');
+}
+</script>

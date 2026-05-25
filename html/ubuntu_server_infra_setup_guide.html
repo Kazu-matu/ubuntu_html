@@ -1,0 +1,395 @@
+
+<h2 class="sr-only">Ubuntu Server インフラ構成セットアップガイド — 各ステップを選択して詳細を確認できます</h2>
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .guide { font-family: var(--font-sans); padding: 1rem 0; }
+  .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+  .step-btn {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md);
+    cursor: pointer; text-align: left; width: 100%; transition: background .15s, border-color .15s;
+  }
+  .step-btn:hover { background: var(--color-background-secondary); border-color: var(--color-border-secondary); }
+  .step-btn.active { border-color: var(--color-border-primary); background: var(--color-background-secondary); }
+  .step-num {
+    min-width: 28px; height: 28px; border-radius: 50%;
+    background: var(--color-background-tertiary); border: 0.5px solid var(--color-border-secondary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 500; color: var(--color-text-secondary); flex-shrink: 0;
+  }
+  .step-btn.active .step-num { background: var(--color-background-info); color: var(--color-text-info); border-color: var(--color-border-info); }
+  .step-label { font-size: 14px; font-weight: 500; color: var(--color-text-primary); }
+  .step-sub { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .content-panel { display: none; }
+  .content-panel.active { display: block; }
+  .panel-title { font-size: 16px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 12px; padding-bottom: 10px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+  .code-block {
+    background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md); padding: 12px 14px; font-family: var(--font-mono);
+    font-size: 12px; color: var(--color-text-primary); overflow-x: auto; margin: 10px 0;
+    white-space: pre; line-height: 1.6;
+  }
+  .note {
+    background: var(--color-background-info); border-left: 2px solid var(--color-border-info);
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    padding: 8px 12px; font-size: 13px; color: var(--color-text-secondary); margin: 10px 0;
+  }
+  .warn {
+    background: var(--color-background-warning); border-left: 2px solid var(--color-border-warning);
+    border-radius: 0 var(--border-radius-md) var(--border-radius-md) 0;
+    padding: 8px 12px; font-size: 13px; color: var(--color-text-secondary); margin: 10px 0;
+  }
+  .section-label { font-size: 12px; font-weight: 500; color: var(--color-text-secondary); margin: 14px 0 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .desc { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; margin: 6px 0; }
+  .file-path { font-family: var(--font-mono); font-size: 12px; background: var(--color-background-tertiary); padding: 2px 6px; border-radius: 4px; color: var(--color-text-primary); }
+  .tag { display: inline-flex; align-items: center; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 500; }
+  .tag-blue { background: var(--color-background-info); color: var(--color-text-info); }
+  .tag-green { background: var(--color-background-success); color: var(--color-text-success); }
+</style>
+
+<div class="guide">
+  <div style="margin-bottom: 16px;">
+    <div style="font-size: 18px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px;">Ubuntu Server 構成セットアップ</div>
+    <div style="font-size: 13px; color: var(--color-text-secondary);">EUC アプリを本番運用するためのステップバイステップガイド</div>
+  </div>
+
+  <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+    <div style="flex: 0 0 220px; min-width: 180px;">
+      <div class="steps" id="step-list">
+        <button class="step-btn active" onclick="show(0)" id="btn-0">
+          <div class="step-num">1</div>
+          <div><div class="step-label">初期設定</div><div class="step-sub">ロケール・パッケージ</div></div>
+        </button>
+        <button class="step-btn" onclick="show(1)" id="btn-1">
+          <div class="step-num">2</div>
+          <div><div class="step-label">UFW ファイアウォール</div><div class="step-sub">社内 IP 制限</div></div>
+        </button>
+        <button class="step-btn" onclick="show(2)" id="btn-2">
+          <div class="step-num">3</div>
+          <div><div class="step-label">アプリA: FastAPI</div><div class="step-sub">uv + systemd</div></div>
+        </button>
+        <button class="step-btn" onclick="show(3)" id="btn-3">
+          <div class="step-num">4</div>
+          <div><div class="step-label">アプリB: Streamlit</div><div class="step-sub">systemd 管理</div></div>
+        </button>
+        <button class="step-btn" onclick="show(4)" id="btn-4">
+          <div class="step-num">5</div>
+          <div><div class="step-label">アプリC: Next.js</div><div class="step-sub">Node.js + pnpm</div></div>
+        </button>
+        <button class="step-btn" onclick="show(5)" id="btn-5">
+          <div class="step-num">6</div>
+          <div><div class="step-label">Caddy リバプロ</div><div class="step-sub">自動 TLS</div></div>
+        </button>
+        <button class="step-btn" onclick="show(6)" id="btn-6">
+          <div class="step-num">7</div>
+          <div><div class="step-label">バックアップ</div><div class="step-sub">systemd timer</div></div>
+        </button>
+        <button class="step-btn" onclick="show(7)" id="btn-7">
+          <div class="step-num">8</div>
+          <div><div class="step-label">自動セキュリティ更新</div><div class="step-sub">unattended-upgrades</div></div>
+        </button>
+      </div>
+    </div>
+
+    <div style="flex: 1; min-width: 260px;">
+
+      <!-- PANEL 0 -->
+      <div class="content-panel active" id="panel-0">
+        <div class="panel-title">初期設定 — ロケール・パッケージ・Python</div>
+        <div class="section-label">日本語ロケール設定</div>
+        <div class="code-block">sudo apt update && sudo apt upgrade -y
+sudo apt install -y language-pack-ja
+sudo update-locale LANG=ja_JP.UTF-8
+sudo localectl set-locale LANG=ja_JP.UTF-8
+sudo localectl set-keymap jp106   # キーマップも必要なら</div>
+        <div class="section-label">必要パッケージ一括インストール</div>
+        <div class="code-block">sudo apt install -y \
+  curl wget git build-essential \
+  python3 python3-pip python3-venv \
+  nodejs npm \
+  caddy ufw fail2ban</div>
+        <div class="section-label">uv インストール（Python 高速パッケージ管理）</div>
+        <div class="code-block">curl -LsSf https://astral.sh/uv/install.sh | sh
+source $HOME/.cargo/env   # パスを通す</div>
+        <div class="section-label">pnpm インストール</div>
+        <div class="code-block">npm install -g pnpm</div>
+        <div class="note">⚑ 設定後に <code>sudo reboot</code> または <code>source /etc/environment</code> で反映</div>
+      </div>
+
+      <!-- PANEL 1 -->
+      <div class="content-panel" id="panel-1">
+        <div class="panel-title">UFW ファイアウォール — 社内 IP 制限</div>
+        <div class="desc">社内 LAN のアドレス帯（例: 192.168.1.0/24）からのみアクセスを許可します。</div>
+        <div class="section-label">基本設定</div>
+        <div class="code-block">sudo ufw default deny incoming
+sudo ufw default allow outgoing
+# SSH は先に許可（ロックアウト防止）
+sudo ufw allow from 192.168.1.0/24 to any port 22</div>
+        <div class="section-label">Web ポートを社内のみ許可</div>
+        <div class="code-block"># HTTP / HTTPS は社内 LAN のみ
+sudo ufw allow from 192.168.1.0/24 to any port 80
+sudo ufw allow from 192.168.1.0/24 to any port 443
+
+# UFW 有効化
+sudo ufw enable
+sudo ufw status verbose</div>
+        <div class="warn">⚠ <code>ufw enable</code> 前に必ず SSH ポートを許可しておくこと</div>
+        <div class="section-label">アプリポートは localhost のみ（外部非公開）</div>
+        <div class="code-block"># 8001, 8501, 3000 はリバプロ経由のみ
+# UFW での追加ルール不要（bindしているアドレスが 127.0.0.1 であれば自動的に非公開）</div>
+      </div>
+
+      <!-- PANEL 2 -->
+      <div class="content-panel" id="panel-2">
+        <div class="panel-title">アプリA — FastAPI + uv (localhost:8001)</div>
+        <div class="section-label">プロジェクト配置 & 仮想環境</div>
+        <div class="code-block">sudo mkdir -p /opt/app-a
+sudo chown $USER:$USER /opt/app-a
+cd /opt/app-a
+
+# uv で仮想環境 + 依存インストール
+uv venv .venv
+source .venv/bin/activate
+uv pip install fastapi uvicorn</div>
+        <div class="section-label">systemd サービスファイル</div>
+        <div class="file-path">/etc/systemd/system/app-a.service</div>
+        <div class="code-block">[Unit]
+Description=App A - FastAPI
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/app-a
+ExecStart=/opt/app-a/.venv/bin/uvicorn main:app \
+    --host 127.0.0.1 --port 8001 --workers 2
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target</div>
+        <div class="section-label">有効化 & 起動</div>
+        <div class="code-block">sudo systemctl daemon-reload
+sudo systemctl enable app-a
+sudo systemctl start app-a
+sudo systemctl status app-a</div>
+      </div>
+
+      <!-- PANEL 3 -->
+      <div class="content-panel" id="panel-3">
+        <div class="panel-title">アプリB — Streamlit (localhost:8501)</div>
+        <div class="section-label">プロジェクト配置 & 仮想環境</div>
+        <div class="code-block">sudo mkdir -p /opt/app-b
+sudo chown $USER:$USER /opt/app-b
+cd /opt/app-b
+
+uv venv .venv
+source .venv/bin/activate
+uv pip install streamlit</div>
+        <div class="section-label">systemd サービスファイル</div>
+        <div class="file-path">/etc/systemd/system/app-b.service</div>
+        <div class="code-block">[Unit]
+Description=App B - Streamlit
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/app-b
+ExecStart=/opt/app-b/.venv/bin/streamlit run app.py \
+    --server.address 127.0.0.1 \
+    --server.port 8501 \
+    --server.headless true
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target</div>
+        <div class="section-label">有効化 & 起動</div>
+        <div class="code-block">sudo systemctl daemon-reload
+sudo systemctl enable app-b
+sudo systemctl start app-b</div>
+        <div class="note">📌 Streamlit の WebSocket は Caddy が自動で処理します</div>
+      </div>
+
+      <!-- PANEL 4 -->
+      <div class="content-panel" id="panel-4">
+        <div class="panel-title">アプリC — React/Next.js (localhost:3000)</div>
+        <div class="section-label">Node.js LTS インストール（nvm 推奨）</div>
+        <div class="code-block">curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.7/install.sh | bash
+source ~/.bashrc
+nvm install --lts
+nvm use --lts</div>
+        <div class="section-label">プロジェクト配置 & ビルド</div>
+        <div class="code-block">sudo mkdir -p /opt/app-c
+sudo chown $USER:$USER /opt/app-c
+cd /opt/app-c
+
+# EUC で開発したコードをコピー後
+pnpm install
+pnpm build</div>
+        <div class="section-label">systemd サービスファイル</div>
+        <div class="file-path">/etc/systemd/system/app-c.service</div>
+        <div class="code-block">[Unit]
+Description=App C - Next.js
+After=network.target
+
+[Service]
+User=www-data
+WorkingDirectory=/opt/app-c
+ExecStart=/usr/local/bin/node_modules/.bin/next start \
+    -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=5
+Environment=NODE_ENV=production
+Environment=PORT=3000
+
+[Install]
+WantedBy=multi-user.target</div>
+        <div class="section-label">有効化 & 起動</div>
+        <div class="code-block">sudo systemctl daemon-reload
+sudo systemctl enable app-c
+sudo systemctl start app-c</div>
+      </div>
+
+      <!-- PANEL 5 -->
+      <div class="content-panel" id="panel-5">
+        <div class="panel-title">Caddy — リバースプロキシ + 自動 TLS</div>
+        <div class="desc">Caddy は Let's Encrypt 証明書を自動取得・更新します。社内ドメインの場合は内部 CA or mkcert も検討してください。</div>
+        <div class="section-label">Caddyfile 設定</div>
+        <div class="file-path">/etc/caddy/Caddyfile</div>
+        <div class="code-block"># アプリA — FastAPI
+api.example.internal {
+    reverse_proxy localhost:8001
+}
+
+# アプリB — Streamlit（WebSocket 対応）
+dashboard.example.internal {
+    reverse_proxy localhost:8501 {
+        header_up Host {host}
+        header_up X-Real-IP {remote}
+    }
+}
+
+# アプリC — Next.js
+app.example.internal {
+    reverse_proxy localhost:3000
+}
+
+# 社内 CA を使う場合（自己署名）
+# tls internal</div>
+        <div class="section-label">Caddy 有効化 & 再読み込み</div>
+        <div class="code-block">sudo systemctl enable caddy
+sudo systemctl start caddy
+
+# 設定変更後は reload（ダウンタイムなし）
+sudo systemctl reload caddy
+
+# 設定テスト
+caddy validate --config /etc/caddy/Caddyfile</div>
+        <div class="note">📌 社内 DNS で example.internal をサーバーの IP に向ければ完成</div>
+        <div class="warn">⚠ 社内専用の場合は <code>tls internal</code> で自己署名 CA を使用推奨</div>
+      </div>
+
+      <!-- PANEL 6 -->
+      <div class="content-panel" id="panel-6">
+        <div class="panel-title">バックアップ — systemd timer</div>
+        <div class="section-label">バックアップスクリプト</div>
+        <div class="file-path">/opt/scripts/backup.sh</div>
+        <div class="code-block">#!/bin/bash
+BACKUP_DIR=/var/backups/apps
+DATE=$(date +%Y%m%d_%H%M%S)
+mkdir -p $BACKUP_DIR
+
+# アプリデータをアーカイブ
+tar czf $BACKUP_DIR/apps_$DATE.tar.gz \
+    /opt/app-a \
+    /opt/app-b \
+    /opt/app-c \
+    /etc/caddy
+
+# 7日より古いバックアップを削除
+find $BACKUP_DIR -name "*.tar.gz" -mtime +7 -delete
+
+echo "バックアップ完了: $BACKUP_DIR/apps_$DATE.tar.gz"</div>
+        <div class="code-block">sudo chmod +x /opt/scripts/backup.sh</div>
+        <div class="section-label">systemd サービス & タイマーファイル</div>
+        <div class="file-path">/etc/systemd/system/backup.service</div>
+        <div class="code-block">[Unit]
+Description=App Backup
+
+[Service]
+Type=oneshot
+ExecStart=/opt/scripts/backup.sh
+StandardOutput=journal</div>
+        <div class="file-path">/etc/systemd/system/backup.timer</div>
+        <div class="code-block">[Unit]
+Description=Daily Backup Timer
+
+[Timer]
+OnCalendar=*-*-* 02:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target</div>
+        <div class="code-block">sudo systemctl daemon-reload
+sudo systemctl enable backup.timer
+sudo systemctl start backup.timer
+# 確認
+sudo systemctl list-timers</div>
+      </div>
+
+      <!-- PANEL 7 -->
+      <div class="content-panel" id="panel-7">
+        <div class="panel-title">自動セキュリティ更新 — unattended-upgrades</div>
+        <div class="section-label">インストール & 設定</div>
+        <div class="code-block">sudo apt install -y unattended-upgrades apt-listchanges
+sudo dpkg-reconfigure -plow unattended-upgrades</div>
+        <div class="section-label">設定ファイルのカスタマイズ</div>
+        <div class="file-path">/etc/apt/apt.conf.d/50unattended-upgrades</div>
+        <div class="code-block">Unattended-Upgrade::Allowed-Origins {
+    "${distro_id}:${distro_codename}-security";
+    "${distro_id}ESMApps:${distro_codename}-apps-security";
+};
+
+// 自動再起動（深夜 3:00 に実行）
+Unattended-Upgrade::Automatic-Reboot "true";
+Unattended-Upgrade::Automatic-Reboot-Time "03:00";
+
+// メール通知（オプション）
+// Unattended-Upgrade::Mail "admin@example.com";
+Unattended-Upgrade::MailReport "only-on-error";</div>
+        <div class="section-label">自動更新スケジュール確認</div>
+        <div class="code-block"># 動作テスト（dry-run）
+sudo unattended-upgrades --dry-run --debug
+
+# ログ確認
+sudo tail -f /var/log/unattended-upgrades/unattended-upgrades.log</div>
+        <div class="note">✓ セキュリティアップデートのみが自動適用されます。アプリの依存関係には影響しません</div>
+        <div style="margin-top: 20px; padding: 12px; background: var(--color-background-success); border-radius: var(--border-radius-md); border: 0.5px solid var(--color-border-success);">
+          <div style="font-size: 13px; font-weight: 500; color: var(--color-text-success); margin-bottom: 6px;">🎉 セットアップ完了チェックリスト</div>
+          <div style="font-size: 12px; color: var(--color-text-secondary); line-height: 1.8;">
+            ✓ ロケール設定済み<br>
+            ✓ UFW で社内IP制限<br>
+            ✓ 3アプリが systemd で管理<br>
+            ✓ Caddy でリバースプロキシ + TLS<br>
+            ✓ 毎日バックアップ<br>
+            ✓ セキュリティ自動更新
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function show(n) {
+  for (let i = 0; i < 8; i++) {
+    document.getElementById('panel-' + i).classList.toggle('active', i === n);
+    document.getElementById('btn-' + i).classList.toggle('active', i === n);
+  }
+}
+</script>

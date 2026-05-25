@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>クラウド移行・AWS活用 情報システム部門提案書</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --aws-dark:   #232F3E;
+  --aws-darker: #131A22;
+  --aws-orange: #FF9900;
+  --aws-blue:   #0288D1;
+  --navy:       #1E2761;
+  --purple:     #4527A0;
+  --teal:       #00695C;
+  --green:      #2E7D32;
+  --red:        #C62828;
+  --orange:     #E65100;
+  --white:      #FFFFFF;
+  --ice:        #CADCFC;
+  --light:      #ECEFF1;
+  --gray:       #546E7A;
+  --slide-w: 960px;
+  --slide-h: 540px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: #0a0e1a;
+  font-family: 'Noto Sans JP', sans-serif;
+  color: var(--white);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* ── TOP BAR ── */
+.topbar {
+  width: 100%;
+  background: var(--aws-darker);
+  border-bottom: 2px solid var(--aws-orange);
+  padding: 10px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-title { font-size: 13px; color: var(--aws-orange); font-weight: 700; letter-spacing: .05em; }
+.topbar-nav { display: flex; gap: 8px; align-items: center; }
+.nav-btn {
+  background: transparent;
+  border: 1px solid rgba(255,153,0,.4);
+  color: var(--aws-orange);
+  padding: 5px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all .2s;
+}
+.nav-btn:hover { background: var(--aws-orange); color: var(--aws-darker); }
+.nav-btn:disabled { opacity: .3; cursor: default; }
+.slide-counter { font-size: 12px; color: var(--gray); min-width: 80px; text-align: center; }
+
+/* ── SLIDE CONTAINER ── */
+.stage {
+  width: 100%;
+  max-width: 1100px;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.slide-wrap {
+  width: 100%;
+  max-width: var(--slide-w);
+  aspect-ratio: 16/9;
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,153,0,.15);
+}
+
+.slide { display: none; width: 100%; height: 100%; position: absolute; inset: 0; }
+.slide.active { display: flex; flex-direction: column; animation: fadeIn .3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+
+/* ── THUMBNAILS ── */
+.thumb-row {
+  width: 100%;
+  max-width: var(--slide-w);
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.thumb {
+  flex: 0 0 calc(6.25% - 6px);
+  aspect-ratio: 16/9;
+  border-radius: 3px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  overflow: hidden;
+  transition: border-color .2s;
+  font-size: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,.5);
+  font-weight: 700;
+}
+.thumb.active { border-color: var(--aws-orange); }
+.thumb:hover { border-color: rgba(255,153,0,.5); }
+
+/* ────────────────────────────────────────────
+   SLIDE COMPONENTS
+──────────────────────────────────────────── */
+
+/* header bar */
+.s-header {
+  width: 100%; padding: 0 16px;
+  display: flex; align-items: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.s-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--aws-orange);
+}
+.badge-appendix {
+  font-size: 9px; font-weight: 700;
+  padding: 2px 8px;
+  background: var(--aws-orange);
+  color: var(--aws-darker);
+  border-radius: 3px;
+  margin-right: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.s-header h2 { font-size: clamp(11px,1.6vw,17px); font-weight: 700; color: var(--white); }
+
+.s-body { flex: 1; padding: 10px 16px; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
+
+.s-footer {
+  width: 100%; padding: 4px 16px;
+  background: var(--light);
+  flex-shrink: 0;
+}
+.s-footer p { font-size: 9px; color: var(--gray); font-style: italic; }
+
+/* cards */
+.card-row { display: flex; gap: 8px; flex: 1; }
+.card {
+  flex: 1;
+  border-radius: 6px;
+  padding: 10px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.card::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 4px;
+}
+.card h3 { font-size: clamp(10px,1.2vw,13px); font-weight: 700; }
+.card p, .card li { font-size: clamp(8px,1vw,10.5px); color: var(--gray); line-height: 1.5; }
+.card ul { padding-left: 14px; }
+
+/* stat big */
+.stat-row {
+  display: flex; align-items: center; gap: 16px;
+  background: #E3F2FD; border-radius: 6px;
+  padding: 10px 16px; flex-shrink: 0;
+}
+.stat-val { font-size: clamp(22px,3.5vw,42px); font-weight: 900; line-height: 1; }
+.stat-arrow { font-size: 28px; color: var(--navy); font-weight: 900; }
+.stat-label { font-size: 11px; color: var(--gray); }
+
+/* checklist */
+.chk-item { display: flex; align-items: flex-start; gap: 6px; font-size: clamp(8px,.95vw,10px); color: var(--gray); }
+.chk-icon { flex-shrink: 0; font-size: 11px; }
+
+/* phase blocks */
+.phase-row { display: flex; gap: 6px; flex: 1; }
+.phase-block {
+  flex: 1; border-radius: 6px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.phase-head {
+  padding: 6px 8px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.phase-head span { font-size: clamp(9px,1.1vw,11px); font-weight: 700; color: var(--white); }
+.phase-badge {
+  font-size: 8px; font-weight: 700; padding: 1px 6px;
+  background: var(--navy); color: var(--white); border-radius: 3px;
+  white-space: nowrap;
+}
+.phase-body { flex: 1; padding: 6px 8px; background: var(--light); }
+.phase-body p { font-size: clamp(8px,.9vw,10px); color: var(--navy); font-weight: 700; margin-bottom: 3px; }
+.phase-body li { font-size: clamp(7px,.85vw,9.5px); color: var(--gray); line-height: 1.45; }
+.phase-skill { padding: 6px 8px; background: var(--white); }
+.phase-skill-title { font-size: 9px; font-weight: 700; color: var(--gray); margin-bottom: 3px; }
+.phase-skill li { font-size: clamp(7px,.8vw,9px); color: var(--gray); line-height: 1.4; }
+
+/* flow steps */
+.flow-row { display: flex; align-items: center; gap: 0; }
+.flow-step {
+  flex: 1; border-radius: 4px; padding: 6px 4px;
+  text-align: center; display: flex; flex-direction: column; gap: 2px;
+}
+.flow-step .fs-title { font-size: clamp(9px,1.1vw,12px); font-weight: 700; color: var(--white); line-height: 1.2; }
+.flow-step .fs-sub { font-size: clamp(7px,.8vw,9px); color: rgba(255,255,255,.65); }
+.flow-arrow { font-size: 14px; color: var(--gray); padding: 0 2px; flex-shrink: 0; }
+
+/* layer rows */
+.layer-row {
+  display: flex; align-items: stretch; gap: 6px;
+  flex-shrink: 0;
+}
+.layer-label {
+  width: 100px; flex-shrink: 0;
+  border-radius: 4px; padding: 4px 6px;
+  display: flex; flex-direction: column; justify-content: center; gap: 2px;
+}
+.layer-label .ln { font-size: clamp(9px,1.1vw,11px); font-weight: 700; color: var(--white); }
+.layer-label .ls { font-size: clamp(7px,.8vw,9px); color: rgba(255,255,255,.7); line-height: 1.3; }
+.layer-items { flex: 1; display: flex; gap: 4px; }
+.layer-item {
+  flex: 1; background: var(--white); border-radius: 4px; padding: 4px 5px;
+  display: flex; align-items: center;
+  font-size: clamp(7.5px,.9vw,9.5px); font-weight: 700;
+  line-height: 1.3;
+  position: relative; overflow: hidden;
+}
+.layer-item::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 3px;
+}
+
+/* skill map */
+.skill-timeline { display: flex; gap: 5px; flex: 1; }
+.skill-col {
+  flex: 1; border-radius: 6px; overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.skill-col-head {
+  padding: 5px 7px;
+  display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+}
+.skill-col-head span { font-size: clamp(8px,1vw,11px); font-weight: 700; color: var(--white); }
+.skill-items { flex: 1; padding: 4px; background: var(--light); display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
+.skill-item {
+  background: var(--white); border-radius: 3px; padding: 3px 6px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-shrink: 0;
+}
+.skill-item .si-name { font-size: clamp(7.5px,.85vw,9.5px); font-weight: 700; color: var(--navy); }
+.skill-item .si-note { font-size: clamp(6px,.7vw,8px); color: var(--gray); }
+.skill-badge {
+  font-size: 8px; font-weight: 700; padding: 1px 5px;
+  border-radius: 2px; color: var(--white); flex-shrink: 0;
+}
+
+/* comparison rows */
+.cmp-row { display: flex; align-items: stretch; gap: 6px; flex-shrink: 0; }
+.cmp-label {
+  width: 72px; flex-shrink: 0; background: #263238;
+  border-radius: 4px; padding: 3px 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: var(--white); text-align: center; line-height: 1.3;
+}
+.cmp-left, .cmp-right {
+  flex: 1; border-radius: 4px; padding: 5px 8px;
+}
+.cmp-left h4, .cmp-right h4 { font-size: clamp(9px,1.1vw,11.5px); font-weight: 700; margin-bottom: 2px; }
+.cmp-left p, .cmp-right p { font-size: clamp(7.5px,.85vw,9.5px); color: var(--gray); }
+.vs-badge {
+  width: 28px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: var(--gray);
+}
+
+/* learn grid */
+.learn-grid { display: flex; gap: 8px; flex: 1; }
+.learn-col { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+.learn-col-head {
+  padding: 5px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 700; color: var(--white); text-align: center;
+  flex-shrink: 0;
+}
+.learn-card {
+  border-radius: 5px; padding: 7px 8px;
+  position: relative; overflow: hidden; flex: 1;
+}
+.learn-card::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 4px;
+}
+.learn-tag {
+  font-size: 8px; font-weight: 700; padding: 1px 7px;
+  border-radius: 3px; color: var(--white);
+  display: inline-block; margin-bottom: 3px;
+}
+.learn-card h4 { font-size: clamp(9px,1.1vw,11px); font-weight: 700; margin-bottom: 3px; }
+.learn-card li { font-size: clamp(7.5px,.85vw,9.5px); color: var(--gray); line-height: 1.4; }
+
+/* weekly cycle */
+.week-row { display: flex; gap: 4px; flex-shrink: 0; }
+.week-item {
+  flex: 1; border-radius: 4px; padding: 5px 6px;
+}
+.week-item .wd { font-size: clamp(9px,1vw,11px); font-weight: 700; color: var(--white); }
+.week-item .ws { font-size: clamp(7px,.8vw,9px); color: rgba(255,255,255,.7); }
+
+/* ── SLIDE 1: TITLE ── */
+#s1 { background: var(--aws-dark); flex-direction: row; }
+.s1-left { flex: 1; padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between; }
+.s1-right { width: 120px; background: #1A2535; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; padding-top: 20px; gap: 8px; }
+.s1-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--aws-orange); }
+.s1-tag { display: inline-block; background: var(--aws-orange); color: var(--aws-darker); font-size: 9px; font-weight: 700; padding: 3px 10px; border-radius: 3px; margin-bottom: 10px; }
+.s1-title { font-size: clamp(26px,4vw,46px); font-weight: 900; color: var(--white); line-height: 1.1; }
+.s1-sub { font-size: clamp(16px,2.5vw,28px); font-weight: 400; color: var(--aws-orange); margin-top: 6px; }
+.s1-desc { font-size: clamp(11px,1.3vw,14px); color: rgba(160,180,224,.8); font-style: italic; margin-top: 6px; }
+.s1-meta { background: #1A2535; border-radius: 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 5px; }
+.s1-meta-row { display: flex; gap: 8px; }
+.s1-meta-row .mk { font-size: 10px; font-weight: 700; color: var(--aws-orange); min-width: 70px; }
+.s1-meta-row .mv { font-size: 10px; color: var(--white); }
+
+/* ── SLIDE 10: DARK CLOSING ── */
+#s10 { background: var(--aws-dark); flex-direction: row; }
+.s10-main { flex: 1; padding: 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+.s10-right { width: 100px; background: #1A2535; flex-shrink: 0; }
+.proposal-item {
+  background: #1A2535; border-radius: 6px; padding: 10px 12px;
+  position: relative; overflow: hidden; flex: 1;
+}
+.proposal-item::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 4px;
+}
+.proposal-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; color: var(--white);
+  flex-shrink: 0;
+}
+.proposal-row { display: flex; gap: 10px; align-items: flex-start; }
+.proposal-content h3 { font-size: clamp(11px,1.4vw,14px); font-weight: 700; margin-bottom: 4px; }
+.proposal-content p { font-size: clamp(8.5px,1vw,10.5px); color: #D0DCF8; line-height: 1.5; }
+.question-box {
+  background: #0F1923; border-radius: 6px; padding: 8px 12px;
+  position: relative; overflow: hidden; flex-shrink: 0;
+}
+.question-box::before {
+  content: ''; position: absolute;
+  left: 0; top: 0; bottom: 0; width: 4px; background: var(--aws-orange);
+}
+.question-box p { font-size: clamp(9px,1.1vw,11px); color: var(--white); line-height: 1.5; }
+
+/* ── TITLE SLIDE TOP BORDER ── */
+#s1 .top-border, #s10 .top-border {
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--aws-orange);
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-title">☁ クラウド移行・AWS活用　情報システム部門提案書</div>
+  <div class="topbar-nav">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">◀ 前へ</button>
+    <span class="slide-counter" id="counter">1 / 16</span>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">次へ ▶</button>
+  </div>
+</div>
+
+<div class="stage">
+
+<!-- ═══ SLIDE AREA ═══ -->
+<div class="slide-wrap">
+
+<!-- ── S1: 表紙 ── -->
+<div class="slide active" id="s1">
+  <div class="top-border"></div>
+  <div class="s1-left">
+    <div>
+      <div class="s1-tag">情報システム部門向け 戦略提案書　2026年5月</div>
+      <div class="s1-title">クラウド移行<br>AWS 活用</div>
+      <div class="s1-sub">情報システム部門への提言</div>
+      <div class="s1-desc">ローカルPOC実証から社内LAN限定クラウド公開まで</div>
+    </div>
+    <div class="s1-meta">
+      <div class="s1-meta-row"><span class="mk">POC実績：</span><span class="mv">Ubuntu Server 24.04 LTS @ 192.168.0.90　Copilot活用 1日で構築完了</span></div>
+      <div class="s1-meta-row"><span class="mk">検証済み：</span><span class="mv">FastAPI / Streamlit / Next.js　3アプリ全PASS</span></div>
+      <div class="s1-meta-row"><span class="mk">次フェーズ：</span><span class="mv">VirtualBox検証環境 → AWS移行　社内LAN限定公開</span></div>
+      <div class="s1-meta-row"><span class="mk">急務：</span><span class="mv">GitHub Enterprise（2026年3月導入済み）との連携　IaC・RDS・IAM習得</span></div>
+    </div>
+  </div>
+  <div class="s1-right">
+    <div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div><div class="s1-dot"></div>
+  </div>
+</div>
+
+<!-- ── S2: 現状認識 ── -->
+<div class="slide" id="s2">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <h2 style="color:white;">現状認識：EUCが動き出した。情シスは今何をすべきか</h2>
+  </div>
+  <div style="background:#FFEBEE; padding:4px 16px; flex-shrink:0;">
+    <p style="font-size:10px; color:#C62828; font-weight:700;">⚡ EUC部門はすでにバイブコーディングを開始。情シスが何もしなければ「野良サーバ・野良デプロイ」が社内に横行する</p>
+  </div>
+  <div class="s-body" style="flex-direction:row; gap:8px; flex:1;">
+    <div class="card" style="background:#EBF5FB;">
+      <div style="background:#0288D1; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">EUC の現状</div>
+      <div class="chk-item"><span class="chk-icon" style="color:#0288D1;">▸</span><span>GitHub Copilot + VS Code でアプリ自動生成</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#0288D1;">▸</span><span>FastAPI / Streamlit / Next.js を社内LAN上で稼働させたい</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#0288D1;">▸</span><span>情シスを待たずに「今すぐ動かしたい」</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#0288D1;">▸</span><span>開発速度：AI活用で従来の5〜10倍</span></div>
+    </div>
+    <div class="card" style="background:#FFF3E0;">
+      <div style="background:#E65100; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">情シスへの影響</div>
+      <div class="chk-item"><span class="chk-icon" style="color:#E65100;">▸</span><span>セキュリティ審査・デプロイ承認フローがまだ存在しない</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#E65100;">▸</span><span>GitHub Enterprise（3月導入）の運用ルールが未整備</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#E65100;">▸</span><span>Linux / Docker / CI/CD スキルが情シスに不足している</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#E65100;">▸</span><span>クラウド移行の判断基準がない</span></div>
+    </div>
+    <div class="card" style="background:#FFEBEE;">
+      <div style="background:#C62828; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">放置した場合のリスク</div>
+      <div class="chk-item"><span class="chk-icon" style="color:#C62828;">▸</span><span>野良サーバが乱立しセキュリティインシデントが発生</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#C62828;">▸</span><span>EUCが直接mainにpush → テストなしで本番反映</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#C62828;">▸</span><span>クラウド移行時にスキル不足で設計できない</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#C62828;">▸</span><span>ベンダー依存が続き内製化できない状態が固定化</span></div>
+    </div>
+  </div>
+  <div class="s-footer"><p>「EUCが勝手にやること」ではなく「情シスが安全な標準環境を提供するかどうか」の判断が今まさに必要</p></div>
+</div>
+
+<!-- ── S3: ロードマップ ── -->
+<div class="slide" id="s3">
+  <div class="s-header" style="background:#232F3E; height:44px;"><h2>提言：3フェーズで段階的にクラウド移行を実現する</h2></div>
+  <div class="s-body" style="gap:6px;">
+    <div class="phase-row" style="flex:1;">
+      <div class="phase-block">
+        <div class="phase-head" style="background:#00695C;">
+          <span>Phase 1　〜3ヶ月<br>ローカルPOC 標準化</span>
+          <span class="phase-badge">✅ 実証済み</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Ubuntu Server 社内LAN提供</li>
+            <li>GitHub Enterprise 運用ルール整備</li>
+            <li>CI/CDパイプライン基礎構築</li>
+            <li>Ansible自動化・横展開</li>
+          </ul>
+        </div>
+        <div class="phase-skill">
+          <div class="phase-skill-title">習得スキル</div>
+          <ul><li>Linux基本・SSH・UFW・systemd・Caddy・Ansible</li></ul>
+        </div>
+      </div>
+      <div class="phase-block">
+        <div class="phase-head" style="background:#4527A0;">
+          <span>Phase 2　〜6ヶ月<br>AWS移行 基礎構築</span>
+          <span class="phase-badge">🔧 次フェーズ</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>VPC / VPN 社内↔AWS接続</li>
+            <li>ECS + ECR Dockerアプリ移行</li>
+            <li>RDS導入 DB管理</li>
+            <li>ALB内部公開 社内LAN限定</li>
+          </ul>
+        </div>
+        <div class="phase-skill">
+          <div class="phase-skill-title">習得スキル</div>
+          <ul><li>VPC / Security Group・ECS タスク定義・RDS 接続・ALB 内部構成</li></ul>
+        </div>
+      </div>
+      <div class="phase-block">
+        <div class="phase-head" style="background:#FF9900;">
+          <span style="color:#232F3E;">Phase 3　〜1年<br>IaC・本番 運用体制</span>
+          <span class="phase-badge" style="background:#232F3E;">🎯 将来目標</span>
+        </div>
+        <div class="phase-body">
+          <ul>
+            <li>Terraform インフラコード化</li>
+            <li>IAM設計 権限管理</li>
+            <li>Direct Connect 専用線移行</li>
+            <li>GuardDuty / WAF セキュリティ強化</li>
+          </ul>
+        </div>
+        <div class="phase-skill">
+          <div class="phase-skill-title">習得スキル</div>
+          <ul><li>Terraform HCL・IAM ポリシー設計・Direct Connect・セキュリティ運用</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-footer"><p>copilotを活用することで各フェーズの学習・実装・ドキュメント化を同時並行で進められる</p></div>
+</div>
+
+<!-- ── S4: Phase 1 実績 ── -->
+<div class="slide" id="s4">
+  <div class="s-header" style="background:#00695C; height:44px;"><h2>Phase 1 実績：社内LAN上での3アプリ動作を1日で実証</h2></div>
+  <div style="background:#E0F2F1; padding:4px 16px; flex-shrink:0;">
+    <p style="font-size:10px; color:#00695C; font-weight:700;">当初 1週間の想定 → Copilot 活用で 1日で完了。本番運用レベルのセキュリティ構成も同時に実証済み</p>
+  </div>
+  <div class="s-body" style="flex-direction:row; gap:8px;">
+    <div style="flex:1; background:#E0F2F1; border-radius:6px; padding:8px; display:flex; flex-direction:column; gap:3px;">
+      <p style="font-size:11px; font-weight:700; color:#00695C; margin-bottom:4px;">✅ 実証済み構成（Step 1〜14）</p>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>APTパッケージ更新・日本語ロケール</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>ユーザー作成（poc-admin / app-a/b/c）</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>SSH公開鍵認証・PasswordAuthentication=no</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>UFWファイアウォール（社内LANのみ許可）</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>Python 3.12（uv管理）・Node.js v24（nvm）</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>Caddyリバースプロキシ・内部TLS自動</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>3アプリ配置・systemdサービス化</span></div>
+      <div class="chk-item"><span class="chk-icon" style="color:#00695C;">✓</span><span>バックアップ・Ansible Playbook化</span></div>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+      <div style="background:#E8F5E9; border-radius:6px; padding:8px;">
+        <p style="font-size:11px; font-weight:700; color:#2E7D32; margin-bottom:4px;">✅ 動作確認済み 3アプリ</p>
+        <div class="chk-item"><span style="width:8px; height:8px; border-radius:2px; background:#1565C0; flex-shrink:0; margin-top:3px;"></span><span><b style="color:#1565C0;">app-a：FastAPI（Python）</b>　:8001　REST APIサーバー</span></div>
+        <div class="chk-item"><span style="width:8px; height:8px; border-radius:2px; background:#6A1B9A; flex-shrink:0; margin-top:3px;"></span><span><b style="color:#6A1B9A;">app-b：Streamlit（Python）</b>　:8501　データ可視化</span></div>
+        <div class="chk-item"><span style="width:8px; height:8px; border-radius:2px; background:#1B5E20; flex-shrink:0; margin-top:3px;"></span><span><b style="color:#1B5E20;">app-c：Next.js（Node.js）</b>　:3000　Webフロントエンド</span></div>
+      </div>
+      <div style="background:#FFF3E0; border-radius:6px; padding:8px; flex:1;">
+        <p style="font-size:11px; font-weight:700; color:#E65100; margin-bottom:4px;">✅ セキュリティ 6項目</p>
+        <div class="chk-item"><span class="chk-icon" style="color:#E65100;">✓</span><span>SSH公開鍵認証（パスワード認証無効）</span></div>
+        <div class="chk-item"><span class="chk-icon" style="color:#E65100;">✓</span><span>UFW（192.168.0.0/24のみ許可）</span></div>
+        <div class="chk-item"><span class="chk-icon" style="color:#E65100;">✓</span><span>fail2ban（不正アクセス自動ブロック）</span></div>
+        <div class="chk-item"><span class="chk-icon" style="color:#E65100;">✓</span><span>アプリ実行ユーザー分離（権限最小化）</span></div>
+        <div class="chk-item"><span class="chk-icon" style="color:#E65100;">✓</span><span>Caddy TLS（社内HTTPS暗号化）</span></div>
+        <div class="chk-item"><span class="chk-icon" style="color:#E65100;">✓</span><span>自動セキュリティ更新</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-footer"><p>実環境：Ubuntu Server 24.04 LTS @ 192.168.0.90（Intel i5-4570 / RAM 16GB）　VirtualBox環境：192.168.0.91 で並行検証中</p></div>
+</div>
+
+<!-- ── S5: AWS構成 ── -->
+<div class="slide" id="s5">
+  <div class="s-header" style="background:#232F3E; height:44px;"><h2>Phase 2：AWS移行　社内ネットワーク限定公開の全体構成</h2></div>
+  <div class="s-body" style="flex-direction:row; gap:8px;">
+    <div style="background:#E0F2F1; border-radius:6px; padding:8px; width:140px; flex-shrink:0; display:flex; flex-direction:column; gap:5px;">
+      <p style="font-size:10px; font-weight:700; color:#00695C; text-align:center; margin-bottom:2px;">🏢 社内ネットワーク</p>
+      <div style="background:white; border-radius:4px; padding:5px 7px; font-size:9.5px; font-weight:700; color:#00695C;">社内の PC<br><span style="font-weight:400; color:#546E7A;">ブラウザでアクセス</span></div>
+      <div style="background:white; border-radius:4px; padding:5px 7px; font-size:9.5px; font-weight:700; color:#00695C;">物理POCサーバ<br><span style="font-weight:400; color:#546E7A;">192.168.0.90</span></div>
+      <div style="background:white; border-radius:4px; padding:5px 7px; font-size:9.5px; font-weight:700; color:#00695C;">VirtualBox環境<br><span style="font-weight:400; color:#546E7A;">192.168.0.91</span></div>
+      <div style="background:#FF9900; border-radius:4px; padding:5px 7px; font-size:9px; font-weight:700; color:#232F3E; text-align:center;">VPN Site-to-Site<br>社内↔AWS 接続</div>
+    </div>
+    <div style="background:#EDE7F6; border-radius:6px; padding:8px; flex:1; display:flex; flex-direction:column; gap:5px;">
+      <p style="font-size:10px; font-weight:700; color:#4527A0; text-align:center; margin-bottom:2px;">☁ AWS クラウド（VPC / ap-northeast-1）</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; flex:1;">
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #FF9900;">
+          <p style="font-size:10px; font-weight:700; color:#E65100;">Transit Gateway</p>
+          <p style="font-size:8.5px; color:#546E7A;">VPN / DC の接続ゲートウェイ</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #4527A0;">
+          <p style="font-size:10px; font-weight:700; color:#4527A0;">ALB（内部）</p>
+          <p style="font-size:8.5px; color:#546E7A;">internet-facing: false</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #4527A0;">
+          <p style="font-size:10px; font-weight:700; color:#4527A0;">ECS（Fargate）</p>
+          <p style="font-size:8.5px; color:#546E7A;">FastAPI / Streamlit / Next.js</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #1565C0;">
+          <p style="font-size:10px; font-weight:700; color:#1565C0;">RDS（PostgreSQL）</p>
+          <p style="font-size:8.5px; color:#546E7A;">マルチAZ・自動バックアップ</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #4527A0;">
+          <p style="font-size:10px; font-weight:700; color:#4527A0;">ECR</p>
+          <p style="font-size:8.5px; color:#546E7A;">Dockerイメージ保管</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #C62828;">
+          <p style="font-size:10px; font-weight:700; color:#C62828;">Secrets Manager</p>
+          <p style="font-size:8.5px; color:#546E7A;">認証情報の安全管理</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #2E7D32;">
+          <p style="font-size:10px; font-weight:700; color:#2E7D32;">CloudWatch</p>
+          <p style="font-size:8.5px; color:#546E7A;">ログ・メトリクス・アラート</p>
+        </div>
+        <div style="background:white; border-radius:4px; padding:6px 8px; border-left:4px solid #00695C;">
+          <p style="font-size:10px; font-weight:700; color:#00695C;">Route 53 Private</p>
+          <p style="font-size:8.5px; color:#546E7A;">app.internal DNS設定</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="s-footer"><p>ALBをinternal設定にすることでインターネットからの接続を完全遮断。社内LANからVPN経由のアクセスのみ許可</p></div>
+</div>
+
+<!-- ── S6〜S9: 簡略版 ── -->
+<div class="slide" id="s6">
+  <div class="s-header" style="background:#232F3E; height:44px;"><h2>Phase 2〜3 重点課題：RDS・IaC・IAMの必要性</h2></div>
+  <div class="s-body" style="flex-direction:row; gap:8px;">
+    <div class="card" style="background:#E3F2FD;"><div style="background:#1565C0; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">RDS（マネージドDB）</div><p style="font-size:10px; color:#1565C0; font-weight:700; margin-bottom:3px;">▶ なぜ必要か</p><p>ローカルのSQLite・ファイルDBでは複数ユーザー同時利用・可用性・バックアップに問題が発生する</p><p style="font-size:10px; color:#1565C0; font-weight:700; margin:5px 0 3px;">▶ 習得すること</p><ul><li>サブネットグループ設定（プライベート配置）</li><li>Multi-AZ 構成・自動スナップショット</li><li>Security GroupでECSのみ接続許可</li></ul></div>
+    <div class="card" style="background:#FFF3E0;"><div style="background:#E65100; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">IaC（Terraform）</div><p style="font-size:10px; color:#E65100; font-weight:700; margin-bottom:3px;">▶ なぜ必要か</p><p>VPC・ECS・RDS・ALBを手動で作ると再現性がなく環境差異が障害原因になる。コードで管理することで再現・変更・ロールバックが可能</p><p style="font-size:10px; color:#E65100; font-weight:700; margin:5px 0 3px;">▶ 習得すること</p><ul><li>Terraform HCLの基本構文</li><li>VPC・ECS・RDS・ALBのリソース定義</li></ul></div>
+    <div class="card" style="background:#EDE7F6;"><div style="background:#4527A0; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">IAM（権限管理）</div><p style="font-size:10px; color:#4527A0; font-weight:700; margin-bottom:3px;">▶ なぜ必要か</p><p>AWSでは「誰が何のリソースに何をできるか」をJSON形式のポリシーで制御。設定ミスが情報漏洩・想定外課金の原因になる</p><p style="font-size:10px; color:#4527A0; font-weight:700; margin:5px 0 3px;">▶ 習得すること</p><ul><li>ロールとポリシー設計（最小権限の原則）</li><li>ECSタスクロール・OIDC認証設定</li></ul></div>
+  </div>
+</div>
+
+<div class="slide" id="s7">
+  <div class="s-header" style="background:#232F3E; height:44px;"><h2>GitHub Enterprise（2026年3月導入済み）：CI/CDと運用ルールが待ったなし</h2></div>
+  <div style="background:#FFEBEE; padding:4px 16px; flex-shrink:0;"><p style="font-size:10px; color:#C62828; font-weight:700;">⚡ 導入から2ヶ月が経過。EUCがコードを書き始めている今、運用ルールとCI/CDパイプラインの整備が急務</p></div>
+  <div class="s-body" style="flex-direction:row; gap:8px;">
+    <div style="background:#EDE7F6; border-radius:6px; padding:8px; flex:1;">
+      <p style="font-size:11px; font-weight:700; color:#4527A0; margin-bottom:6px;">🔧 技術：CI/CDを動かすために必要</p>
+      <div class="chk-item" style="margin-bottom:4px;"><span class="chk-icon" style="background:#4527A0; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">①</span><div><b style="font-size:10.5px; color:#4527A0;">Git / GitHub 基本操作</b><p style="font-size:9px; color:#546E7A;">branch・PR・merge・tagの概念と操作</p></div></div>
+      <div class="chk-item" style="margin-bottom:4px;"><span class="chk-icon" style="background:#4527A0; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">②</span><div><b style="font-size:10.5px; color:#4527A0;">GitHub Actions（CI/CD）</b><p style="font-size:9px; color:#546E7A;">workflow YAMLの読み書き・デバッグ</p></div></div>
+      <div class="chk-item" style="margin-bottom:4px;"><span class="chk-icon" style="background:#4527A0; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">③</span><div><b style="font-size:10.5px; color:#4527A0;">コンテナ × デプロイ連携</b><p style="font-size:9px; color:#546E7A;">Docker build → ECR push → ECS deploy</p></div></div>
+      <div class="chk-item"><span class="chk-icon" style="background:#4527A0; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">④</span><div><b style="font-size:10.5px; color:#4527A0;">OIDC認証</b><p style="font-size:9px; color:#546E7A;">Actionsシークレットレス化・セキュア連携</p></div></div>
+    </div>
+    <div style="background:#FFF3E0; border-radius:6px; padding:8px; flex:1;">
+      <p style="font-size:11px; font-weight:700; color:#E65100; margin-bottom:6px;">📋 運用：技術だけでは動かない仕組みづくり</p>
+      <div class="chk-item" style="margin-bottom:4px;"><span class="chk-icon" style="background:#E65100; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">①</span><div><b style="font-size:10.5px; color:#E65100;">リポジトリ管理ルール</b><p style="font-size:9px; color:#546E7A;">命名規則・公開/非公開・オーナー設定</p></div></div>
+      <div class="chk-item" style="margin-bottom:4px;"><span class="chk-icon" style="background:#E65100; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">②</span><div><b style="font-size:10.5px; color:#E65100;">ブランチ戦略とPRルール</b><p style="font-size:9px; color:#546E7A;">main直push禁止・レビュー必須・承認フロー</p></div></div>
+      <div class="chk-item" style="margin-bottom:4px;"><span class="chk-icon" style="background:#E65100; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">③</span><div><b style="font-size:10.5px; color:#E65100;">デプロイ承認フロー</b><p style="font-size:9px; color:#546E7A;">誰が・何を確認して・どの環境へ反映するか</p></div></div>
+      <div class="chk-item"><span class="chk-icon" style="background:#E65100; color:white; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px;">④</span><div><b style="font-size:10.5px; color:#E65100;">シークレット・資格情報管理</b><p style="font-size:9px; color:#546E7A;">パスワード・鍵のGit混入禁止・ローテーション</p></div></div>
+    </div>
+  </div>
+  <div class="s-body" style="flex:0; padding:8px 16px;">
+    <div class="flow-row">
+      <div class="flow-step" style="background:#0288D1;"><span class="fs-title">EUC<br>コーディング</span><span class="fs-sub">Copilot生成</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#4527A0;"><span class="fs-title">git push<br>PR作成</span><span class="fs-sub">GitHub Enterprise</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#2E7D32;"><span class="fs-title">CI<br>自動テスト</span><span class="fs-sub">GitHub Actions</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#E65100;"><span class="fs-title">承認<br>（情シス）</span><span class="fs-sub">Environments設定</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#FF9900;"><span class="fs-title" style="color:#232F3E;">CD<br>ECS Deploy</span><span class="fs-sub" style="color:rgba(35,47,62,.7);">ECR → ECS</span></div>
+    </div>
+  </div>
+  <div class="s-footer"><p>「GitHub Enterpriseを入れたら終わり」ではない。運用ルールとCI/CD知識が揃って初めて資産になる</p></div>
+</div>
+
+<div class="slide" id="s8">
+  <div class="s-header" style="background:#232F3E; height:44px;"><h2>クラウド移行の本質：Linuxとコンテナの基礎なしには使いこなせない</h2></div>
+  <div style="background:#37474F; padding:4px 16px; flex-shrink:0;"><p style="font-size:10px; color:white; font-weight:700;">AWSも Azure も内部は Linux。コマンド・シェル・コンテナの理解なしには、ベンダー支援があっても使いこなせない</p></div>
+  <div class="s-body" style="flex-direction:row; gap:8px;">
+    <div style="background:#FFEBEE; border-radius:6px; padding:8px; flex:1;">
+      <p style="font-size:11px; font-weight:700; color:#C62828; margin-bottom:5px;">☁ クラウドを使う場合の壁</p>
+      <div class="chk-item"><span style="color:#C62828; font-weight:700;">✕ </span><span>WebサービスはLinuxサーバ上に立ち上げる → Linux基本操作が必須</span></div>
+      <div class="chk-item"><span style="color:#C62828; font-weight:700;">✕ </span><span>Security Group / VPC設定 → Linuxネットワーク・権限の概念が前提</span></div>
+      <div class="chk-item"><span style="color:#C62828; font-weight:700;">✕ </span><span>アプリはDocker（コンテナ）で動かす → イメージ・ポートの理解が必要</span></div>
+      <div class="chk-item"><span style="color:#C62828; font-weight:700;">✕ </span><span>リバースプロキシ設定 → プロキシ・TLS・ルーティングの知識が必要</span></div>
+    </div>
+    <div style="background:#FFF3E0; border-radius:6px; padding:8px; flex:1;">
+      <p style="font-size:11px; font-weight:700; color:#E65100; margin-bottom:5px;">🤝 ベンダー支援を受けても補えないもの</p>
+      <div class="chk-item"><span style="color:#E65100; font-weight:700;">⚠ </span><span>設定変更のたびにベンダーに依頼 → 運用コストが永続</span></div>
+      <div class="chk-item"><span style="color:#E65100; font-weight:700;">⚠ </span><span>トラブル時にログを読めなければ原因追跡不能</span></div>
+      <div class="chk-item"><span style="color:#E65100; font-weight:700;">⚠ </span><span>ベンダーが変わるたびにリセット → 継続性がない</span></div>
+      <div class="chk-item"><span style="color:#E65100; font-weight:700;">⚠ </span><span>内製スキルがなければベンダー依存が固定化する</span></div>
+    </div>
+  </div>
+  <div style="background:#263238; padding:4px 16px; flex-shrink:0;"><p style="font-size:10px; color:white; font-weight:700;">社内オンプレ → AWS へのスキル習得ロードマップ</p></div>
+  <div class="s-body" style="padding:6px 16px; flex:0;">
+    <div class="flow-row">
+      <div class="flow-step" style="background:#00695C; padding:6px;"><span class="fs-title">今回POC完了</span><span class="fs-sub">Linux・SSH・UFW<br>systemd・Caddy</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#0288D1; padding:6px;"><span class="fs-title">〜3ヶ月</span><span class="fs-sub">Docker・ECS・VPC<br>GitHub Actions+AWS</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#4527A0; padding:6px;"><span class="fs-title">〜6ヶ月</span><span class="fs-sub">Terraform・RDS<br>IAMポリシー</span></div>
+      <span class="flow-arrow">▶</span>
+      <div class="flow-step" style="background:#FF9900; padding:6px;"><span class="fs-title" style="color:#232F3E;">〜1年</span><span class="fs-sub" style="color:rgba(35,47,62,.7);">Direct Connect<br>EKS・GuardDuty</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="slide" id="s9">
+  <div class="s-header" style="background:#1E2761; height:44px;"><h2>生成AI爆速戦略：「スキルがないから無理」を「AIと走るから爆速」に転換</h2></div>
+  <div style="background:#E3F2FD; padding:4px 16px; flex-shrink:0;"><p style="font-size:10px; color:#1E2761; font-weight:700;">計画・実装・検証・まとめの全フェーズで copilot を積極活用。情シスが率先垂範でAIと走ることが全社AI活用のロールモデルになる</p></div>
+  <div class="s-body" style="flex-direction:row; gap:6px;">
+    <div class="card" style="background:#EBF5FB;"><div style="background:#0288D1; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">① 計画</div><ul><li>技術選定の壁打ち</li><li>リスク洗い出し</li><li>上申資料ドラフト</li><li>スケジュール草案</li></ul><div style="background:#1E2761; color:white; border-radius:4px; padding:5px 6px; font-size:8.5px; margin-top:6px;">💬「GitHub ActionsでECSにデプロイする最小構成を教えて」→ 構成案を即生成</div></div>
+    <div class="card" style="background:#E8F5E9;"><div style="background:#2E7D32; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">② 実装</div><ul><li>Terraform HCL自動生成</li><li>Actions YAML生成</li><li>エラーログ解析・修正</li><li>RDS接続コード生成</li></ul><div style="background:#1E2761; color:white; border-radius:4px; padding:5px 6px; font-size:8.5px; margin-top:6px;">💬「このエラーを直して」→ 原因と修正コードを即返答</div></div>
+    <div class="card" style="background:#FFF3E0;"><div style="background:#E65100; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">③ 検証</div><ul><li>テスト手順書自動生成</li><li>curl結果の合否判定</li><li>セキュリティチェックリスト</li><li>IAMポリシーの検証</li></ul><div style="background:#1E2761; color:white; border-radius:4px; padding:5px 6px; font-size:8.5px; margin-top:6px;">💬「このIAMポリシーは最小権限か確認して」</div></div>
+    <div class="card" style="background:#EDE7F6;"><div style="background:#4527A0; color:white; padding:4px 8px; border-radius:4px; font-size:11px; font-weight:700; margin:-10px -10px 6px;">④ まとめ</div><ul><li>手順書・運用ドキュメント生成</li><li>POCレポートドラフト</li><li>承認申請資料作成</li><li>スライド作成</li></ul><div style="background:#1E2761; color:white; border-radius:4px; padding:5px 6px; font-size:8.5px; margin-top:6px;">💬「作業ログからPOCレポートを作って」→ 今回のレポートも同様</div></div>
+  </div>
+  <div style="background:#1E2761; padding:4px 16px; flex-shrink:0;"><p style="font-size:10px; color:#F9A825; font-weight:700;">🔗 MCP連携：GitHub Enterprise・Google Drive・Slack・社内サーバを copilot が直接操作できる</p></div>
+</div>
+
+<!-- ── S10: 提言 ── -->
+<div class="slide" id="s10">
+  <div class="top-border"></div>
+  <div class="s10-main">
+    <p style="font-size:12px; color:#FF9900; font-weight:700; margin-bottom:4px;">提言と今日の議論の起点</p>
+    <div class="proposal-item" style="--c:#00695C;">
+      <div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#00695C;"></div>
+      <div class="proposal-row">
+        <div class="proposal-num" style="background:#00695C;">01</div>
+        <div class="proposal-content">
+          <h3 style="color:#00695C;">今すぐ：標準環境の提供と承認フロー整備</h3>
+          <p>Ubuntu Serverの社内LAN環境をAnsibleで標準化し、EUCからのデプロイ申請チェックリストを整備する。GitHub Enterpriseの運用ルール（ブランチ戦略・直push禁止・PRレビュー）を即時策定する。</p>
+        </div>
+      </div>
+    </div>
+    <div class="proposal-item">
+      <div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#4527A0;"></div>
+      <div class="proposal-row">
+        <div class="proposal-num" style="background:#4527A0;">02</div>
+        <div class="proposal-content">
+          <h3 style="color:#4527A0;">3〜6ヶ月：AWS移行基礎の構築</h3>
+          <p>VPN Site-to-SiteでAWSと社内LANを接続。ECS・ECR・ALB（内部）でDockerアプリをAWSへ移行。RDS導入でデータ層を整備。TerraformでインフラをコードかしてPhase 3への土台を作る。</p>
+        </div>
+      </div>
+    </div>
+    <div class="proposal-item">
+      <div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#FF9900;"></div>
+      <div class="proposal-row">
+        <div class="proposal-num" style="background:#FF9900; color:#232F3E;">03</div>
+        <div class="proposal-content">
+          <h3 style="color:#FF9900;">〜1年：AIと走り、スキルを爆速習得</h3>
+          <p>copilotを活用して計画・実装・検証・ドキュメント化を同時進行。MCP連携でGitHub・Slack・Driveを横断自動化。情シスが率先垂範でAIを活用することが全社のAI活用ロールモデルになる。</p>
+        </div>
+      </div>
+    </div>
+    <div class="question-box">
+      <p><span style="color:#FF9900; font-weight:700;">🎯 今日の問い：</span>情シスはいつ・誰が・何から始めるか。AI・GitHub Enterprise・AWSという3つの武器を手に、情シスが全社DXをリードする体制をどう作るか？</p>
+    </div>
+  </div>
+  <div class="s10-right"></div>
+</div>
+
+<!-- ── S11: 付録A ── -->
+<div class="slide" id="s11">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <span class="badge-appendix">付録 A</span>
+    <h2>AWS 本格活用で必要になるサービスと知識の全体マップ</h2>
+  </div>
+  <div class="s-body" style="gap:4px; padding:8px 16px;">
+    <div class="layer-row">
+      <div class="layer-label" style="background:#00695C;"><span class="ln">① ネットワーク層</span><span class="ls">社内↔AWS閉域接続・VPC設計</span></div>
+      <div class="layer-items">
+        <div class="layer-item" style="border-left:3px solid #00695C; color:#00695C;">VPC<br><span style="font-weight:400; font-size:8px; color:#546E7A;">仮想ネットワーク</span></div>
+        <div class="layer-item" style="border-left:3px solid #00695C; color:#00695C;">Direct Connect<br><span style="font-weight:400; font-size:8px; color:#546E7A;">専用線</span></div>
+        <div class="layer-item" style="border-left:3px solid #00695C; color:#00695C;">VPN Site-to-Site<br><span style="font-weight:400; font-size:8px; color:#546E7A;">暗号化トンネル</span></div>
+        <div class="layer-item" style="border-left:3px solid #00695C; color:#00695C;">Transit Gateway<br><span style="font-weight:400; font-size:8px; color:#546E7A;">拠点間ハブ</span></div>
+        <div class="layer-item" style="border-left:3px solid #00695C; color:#00695C;">Route 53<br><span style="font-weight:400; font-size:8px; color:#546E7A;">プライベートDNS</span></div>
+      </div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-label" style="background:#4527A0;"><span class="ln">② コンテナ・アプリ層</span><span class="ls">Dockerアプリの実行・公開</span></div>
+      <div class="layer-items">
+        <div class="layer-item" style="border-left:3px solid #4527A0; color:#4527A0;">ECS（Fargate）<br><span style="font-weight:400; font-size:8px; color:#546E7A;">コンテナ実行</span></div>
+        <div class="layer-item" style="border-left:3px solid #4527A0; color:#4527A0;">ECR<br><span style="font-weight:400; font-size:8px; color:#546E7A;">イメージ保管庫</span></div>
+        <div class="layer-item" style="border-left:3px solid #4527A0; color:#4527A0;">ALB（内部）<br><span style="font-weight:400; font-size:8px; color:#546E7A;">社内限定LB</span></div>
+        <div class="layer-item" style="border-left:3px solid #4527A0; color:#4527A0;">EKS<br><span style="font-weight:400; font-size:8px; color:#546E7A;">Kubernetes管理</span></div>
+        <div class="layer-item" style="border-left:3px solid #4527A0; color:#4527A0;">ACM<br><span style="font-weight:400; font-size:8px; color:#546E7A;">SSL証明書</span></div>
+      </div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-label" style="background:#1565C0;"><span class="ln">③ データ層</span><span class="ls">DBとストレージの管理</span></div>
+      <div class="layer-items">
+        <div class="layer-item" style="border-left:3px solid #1565C0; color:#1565C0;">RDS<br><span style="font-weight:400; font-size:8px; color:#546E7A;">マネージドDB</span></div>
+        <div class="layer-item" style="border-left:3px solid #1565C0; color:#1565C0;">ElastiCache<br><span style="font-weight:400; font-size:8px; color:#546E7A;">キャッシュ</span></div>
+        <div class="layer-item" style="border-left:3px solid #1565C0; color:#1565C0;">S3<br><span style="font-weight:400; font-size:8px; color:#546E7A;">ファイル・ログ保管</span></div>
+        <div class="layer-item" style="border-left:3px solid #1565C0; color:#1565C0;">DynamoDB<br><span style="font-weight:400; font-size:8px; color:#546E7A;">NoSQL DB</span></div>
+        <div class="layer-item" style="border-left:3px solid #1565C0; color:#1565C0;">RDS Backup<br><span style="font-weight:400; font-size:8px; color:#546E7A;">自動バックアップ</span></div>
+      </div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-label" style="background:#E65100;"><span class="ln">④ IaC 層</span><span class="ls">インフラをコードで管理</span></div>
+      <div class="layer-items">
+        <div class="layer-item" style="border-left:3px solid #E65100; color:#E65100;">Terraform<br><span style="font-weight:400; font-size:8px; color:#546E7A;">マルチクラウドIaC</span></div>
+        <div class="layer-item" style="border-left:3px solid #E65100; color:#E65100;">CloudFormation<br><span style="font-weight:400; font-size:8px; color:#546E7A;">AWS純正IaC</span></div>
+        <div class="layer-item" style="border-left:3px solid #E65100; color:#E65100;">AWS CDK<br><span style="font-weight:400; font-size:8px; color:#546E7A;">コードでインフラ定義</span></div>
+        <div class="layer-item" style="border-left:3px solid #E65100; color:#E65100;">Ansible<br><span style="font-weight:400; font-size:8px; color:#546E7A;">既存スキル活用</span></div>
+      </div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-label" style="background:#C62828;"><span class="ln">⑤ セキュリティ層</span><span class="ls">権限・通信制御</span></div>
+      <div class="layer-items">
+        <div class="layer-item" style="border-left:3px solid #C62828; color:#C62828;">IAM<br><span style="font-weight:400; font-size:8px; color:#546E7A;">権限管理</span></div>
+        <div class="layer-item" style="border-left:3px solid #C62828; color:#C62828;">Security Group<br><span style="font-weight:400; font-size:8px; color:#546E7A;">通信制御</span></div>
+        <div class="layer-item" style="border-left:3px solid #C62828; color:#C62828;">Secrets Manager<br><span style="font-weight:400; font-size:8px; color:#546E7A;">認証情報管理</span></div>
+        <div class="layer-item" style="border-left:3px solid #C62828; color:#C62828;">GuardDuty<br><span style="font-weight:400; font-size:8px; color:#546E7A;">脅威検知</span></div>
+        <div class="layer-item" style="border-left:3px solid #C62828; color:#C62828;">CloudTrail<br><span style="font-weight:400; font-size:8px; color:#546E7A;">操作ログ</span></div>
+      </div>
+    </div>
+    <div class="layer-row">
+      <div class="layer-label" style="background:#2E7D32;"><span class="ln">⑥ CI/CD・監視層</span><span class="ls">デプロイ自動化・監視</span></div>
+      <div class="layer-items">
+        <div class="layer-item" style="border-left:3px solid #2E7D32; color:#2E7D32;">GitHub Actions<br><span style="font-weight:400; font-size:8px; color:#546E7A;">既存スキル活用</span></div>
+        <div class="layer-item" style="border-left:3px solid #2E7D32; color:#2E7D32;">CodePipeline<br><span style="font-weight:400; font-size:8px; color:#546E7A;">AWS純正CI/CD</span></div>
+        <div class="layer-item" style="border-left:3px solid #2E7D32; color:#2E7D32;">CloudWatch<br><span style="font-weight:400; font-size:8px; color:#546E7A;">監視・アラート</span></div>
+        <div class="layer-item" style="border-left:3px solid #2E7D32; color:#2E7D32;">X-Ray<br><span style="font-weight:400; font-size:8px; color:#546E7A;">分散トレース</span></div>
+        <div class="layer-item" style="border-left:3px solid #2E7D32; color:#2E7D32;">Cost Explorer<br><span style="font-weight:400; font-size:8px; color:#546E7A;">コスト管理</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="s-footer"><p>まず②③⑤から着手することを推奨　　緑枠＝既存スキルが直接活きる　　橙枠＝Ansible・手順書と同じ発想で習得しやすい</p></div>
+</div>
+
+<!-- ── S12: 付録B ── -->
+<div class="slide" id="s12">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <span class="badge-appendix">付録 B</span>
+    <h2>ローカルPOCで積んだスキルがどこで活きるか　vs　新たに必要な知識</h2>
+  </div>
+  <div style="display:flex; gap:0; padding:6px 16px 0; flex-shrink:0;">
+    <div style="flex:1; background:#00695C; color:white; border-radius:4px 0 0 4px; padding:4px 8px; font-size:10.5px; font-weight:700; text-align:center;">✅ POCで積んだスキル（そのまま活きる）</div>
+    <div style="width:50px; background:#263238; display:flex; align-items:center; justify-content:center; font-size:9px; color:#546E7A;"></div>
+    <div style="flex:1; background:#FF9900; color:#232F3E; border-radius:0 4px 4px 0; padding:4px 8px; font-size:10.5px; font-weight:700; text-align:center;">🆕 AWSで新たに必要な知識</div>
+  </div>
+  <div class="s-body" style="gap:5px;">
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="flex:1; background:#E0F2F1; border-radius:4px; padding:5px 8px; border-left:4px solid #00695C;"><b style="font-size:10.5px; color:#00695C;">Docker / コンテナ操作</b><p style="font-size:8.5px; color:#546E7A;">Dockerfile・docker-composeの知識</p></div>
+      <div style="width:50px; text-align:center; flex-shrink:0;"><span style="background:#00695C; color:white; padding:2px 8px; border-radius:3px; font-size:9px; font-weight:700;">→</span></div>
+      <div style="flex:1; background:#FFF3E0; border-radius:4px; padding:5px 8px; border-left:4px solid #FF9900;"><b style="font-size:10.5px; color:#E65100;">ECS タスク定義 / ECR</b><p style="font-size:8.5px; color:#546E7A;">DockerfileはそのままECRにpushするだけ</p></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="flex:1; background:#E0F2F1; border-radius:4px; padding:5px 8px; border-left:4px solid #00695C;"><b style="font-size:10.5px; color:#00695C;">GitHub Actions（CI/CD）</b><p style="font-size:8.5px; color:#546E7A;">workflow YAMLの読み書き</p></div>
+      <div style="width:50px; text-align:center; flex-shrink:0;"><span style="background:#00695C; color:white; padding:2px 8px; border-radius:3px; font-size:9px; font-weight:700;">→</span></div>
+      <div style="flex:1; background:#FFF3E0; border-radius:4px; padding:5px 8px; border-left:4px solid #FF9900;"><b style="font-size:10.5px; color:#E65100;">Actions → ECR push → ECS deploy</b><p style="font-size:8.5px; color:#546E7A;">OIDCでシークレットレス化・既存YAMLを拡張</p></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="flex:1; background:#E0F2F1; border-radius:4px; padding:5px 8px; border-left:4px solid #00695C;"><b style="font-size:10.5px; color:#00695C;">Ansible（自動化）</b><p style="font-size:8.5px; color:#546E7A;">Playbookでサーバ構成を自動化</p></div>
+      <div style="width:50px; text-align:center; flex-shrink:0;"><span style="background:#00695C; color:white; padding:2px 8px; border-radius:3px; font-size:9px; font-weight:700;">→</span></div>
+      <div style="flex:1; background:#FFF3E0; border-radius:4px; padding:5px 8px; border-left:4px solid #FF9900;"><b style="font-size:10.5px; color:#E65100;">Terraform / CDK（IaC）</b><p style="font-size:8.5px; color:#546E7A;">「コードでインフラを作る」発想は同じ</p></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="flex:1; background:#E0F2F1; border-radius:4px; padding:5px 8px; border-left:4px solid #00695C;"><b style="font-size:10.5px; color:#00695C;">UFW / ファイアウォール設計</b><p style="font-size:8.5px; color:#546E7A;">社内IPのみ許可する設計思想</p></div>
+      <div style="width:50px; text-align:center; flex-shrink:0;"><span style="background:#00695C; color:white; padding:2px 8px; border-radius:3px; font-size:9px; font-weight:700;">→</span></div>
+      <div style="flex:1; background:#EDE7F6; border-radius:4px; padding:5px 8px; border-left:4px solid #4527A0;"><b style="font-size:10.5px; color:#4527A0;">Security Group 設計</b><p style="font-size:8.5px; color:#546E7A;">UFWと同じIP制限の発想でセキュリティ設定</p></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="flex:1; background:#ECEFF1; border-radius:4px; padding:5px 8px; border-left:4px solid #546E7A;"><b style="font-size:10.5px; color:#546E7A;">ローカルでのSQLite / ファイルDB</b><p style="font-size:8.5px; color:#546E7A;">アプリ内でデータを管理していた</p></div>
+      <div style="width:50px; text-align:center; flex-shrink:0;"><span style="background:#C62828; color:white; padding:2px 8px; border-radius:3px; font-size:9px; font-weight:700;">新規</span></div>
+      <div style="flex:1; background:#E3F2FD; border-radius:4px; padding:5px 8px; border-left:4px solid #1565C0;"><b style="font-size:10.5px; color:#1565C0;">RDS（PostgreSQL / MySQL）</b><p style="font-size:8.5px; color:#546E7A;">マルチAZ・自動バックアップ・暗号化</p></div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <div style="flex:1; background:#ECEFF1; border-radius:4px; padding:5px 8px; border-left:4px solid #546E7A;"><b style="font-size:10.5px; color:#546E7A;">手順書（ubuntu_poc_setup.md）</b><p style="font-size:8.5px; color:#546E7A;">手動手順をMarkdownで管理</p></div>
+      <div style="width:50px; text-align:center; flex-shrink:0;"><span style="background:#C62828; color:white; padding:2px 8px; border-radius:3px; font-size:9px; font-weight:700;">新規</span></div>
+      <div style="flex:1; background:#FFF3E0; border-radius:4px; padding:5px 8px; border-left:4px solid #E65100;"><b style="font-size:10.5px; color:#E65100;">Terraform でインフラをコード化</b><p style="font-size:8.5px; color:#546E7A;">VPC・ECS・RDS・ALBを一括管理・再現</p></div>
+    </div>
+  </div>
+  <div class="s-footer"><p>→ 緑：既存スキルが直接活きる　　赤「新規」：完全に新しく学ぶ必要あり（RDS・Terraform）。copilotに聞きながら進めれば最短で習得可能</p></div>
+</div>
+
+<!-- ── S13: 付録C ── -->
+<div class="slide" id="s13">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <span class="badge-appendix">付録 C</span>
+    <h2>ECS（コンテナ）vs Lambda（サーバレス）：POCアプリへの適用判定</h2>
+  </div>
+  <div class="s-body" style="gap:5px;">
+    <div style="display:flex; gap:8px; flex-shrink:0;">
+      <div style="flex:1; background:#4527A0; color:white; border-radius:4px; padding:4px 8px; font-size:11px; font-weight:700; text-align:center;">ECS（Fargate）　コンテナをそのまま動かす</div>
+      <div style="width:36px; flex-shrink:0;"></div>
+      <div style="flex:1; background:#FF9900; color:#232F3E; border-radius:4px; padding:4px 8px; font-size:11px; font-weight:700; text-align:center;">Lambda　サーバレス・イベント駆動</div>
+    </div>
+    <div class="cmp-row"><div class="cmp-label">起動<br>モデル</div><div class="cmp-left" style="background:#EDE7F6;"><h4 style="color:#4527A0;">常時起動</h4><p>コンテナが24時間稼働し続ける</p></div><div class="vs-badge">VS</div><div class="cmp-right" style="background:#FFFDE7;"><h4 style="color:#E65100;">リクエスト駆動</h4><p>呼ばれたときだけ起動・終了する</p></div></div>
+    <div class="cmp-row"><div class="cmp-label">コスト<br>構造</div><div class="cmp-left" style="background:#EDE7F6;"><h4 style="color:#4527A0;">時間課金</h4><p>アイドル中でも費用が発生</p></div><div class="vs-badge">VS</div><div class="cmp-right" style="background:#FFFDE7;"><h4 style="color:#E65100;">実行時間課金</h4><p>呼ばれた分だけ。アイドル時は0円</p></div></div>
+    <div class="cmp-row"><div class="cmp-label">レスポンス<br>速度</div><div class="cmp-left" style="background:#EDE7F6;"><h4 style="color:#4527A0;">一定・安定</h4><p>コールドスタートなし</p></div><div class="vs-badge">VS</div><div class="cmp-right" style="background:#FFFDE7;"><h4 style="color:#E65100;">初回は遅延あり</h4><p>コールドスタート（数百ms〜数秒）</p></div></div>
+    <div class="cmp-row"><div class="cmp-label">実行時間<br>制限</div><div class="cmp-left" style="background:#EDE7F6;"><h4 style="color:#4527A0;">制限なし</h4><p>長時間処理・ストリーミングも可能</p></div><div class="vs-badge">VS</div><div class="cmp-right" style="background:#FFFDE7;"><h4 style="color:#E65100;">最大15分</h4><p>長時間処理・WebSocket接続は不可</p></div></div>
+    <div style="background:#263238; border-radius:4px; padding:4px 8px; flex-shrink:0;"><p style="font-size:10px; color:white; font-weight:700;">POCアプリ3本への適用判定</p></div>
+    <div style="background:#E0F2F1; border-radius:4px; padding:5px 8px; display:flex; align-items:center; gap:8px; flex-shrink:0;"><b style="font-size:10.5px; color:#00695C; min-width:180px;">app-a：FastAPI（REST API）</b><span style="background:#4527A0; color:white; padding:1px 8px; border-radius:3px; font-size:9px; font-weight:700; flex-shrink:0;">ECS ◎</span><span style="font-size:9px; color:#546E7A; margin-left:4px;">そのまま動く</span><span style="background:#2E7D32; color:white; padding:1px 8px; border-radius:3px; font-size:9px; font-weight:700; flex-shrink:0; margin-left:8px;">Lambda ○</span><span style="font-size:9px; color:#546E7A; margin-left:4px;">Mangumライブラリで対応可。API用途なら選択肢</span></div>
+    <div style="background:#FFEBEE; border-radius:4px; padding:5px 8px; display:flex; align-items:center; gap:8px; flex-shrink:0;"><b style="font-size:10.5px; color:#C62828; min-width:180px;">app-b：Streamlit（データ可視化UI）</b><span style="background:#4527A0; color:white; padding:1px 8px; border-radius:3px; font-size:9px; font-weight:700; flex-shrink:0;">ECS ◎</span><span style="font-size:9px; color:#546E7A; margin-left:4px;">そのまま動く</span><span style="background:#C62828; color:white; padding:1px 8px; border-radius:3px; font-size:9px; font-weight:700; flex-shrink:0; margin-left:8px;">Lambda ✕</span><span style="font-size:9px; color:#546E7A; margin-left:4px;">WebSocket・常時接続が必要なため構造的に不向き</span></div>
+    <div style="background:#FFF3E0; border-radius:4px; padding:5px 8px; display:flex; align-items:center; gap:8px; flex-shrink:0;"><b style="font-size:10.5px; color:#E65100; min-width:180px;">app-c：Next.js（Webフロントエンド）</b><span style="background:#4527A0; color:white; padding:1px 8px; border-radius:3px; font-size:9px; font-weight:700; flex-shrink:0;">ECS ◎</span><span style="font-size:9px; color:#546E7A; margin-left:4px;">そのまま動く</span><span style="background:#E65100; color:white; padding:1px 8px; border-radius:3px; font-size:9px; font-weight:700; flex-shrink:0; margin-left:8px;">Lambda △</span><span style="font-size:9px; color:#546E7A; margin-left:4px;">SSRのみならLambda対応可。ただし設定が複雑</span></div>
+  </div>
+  <div class="s-footer"><p>結論：今回のPOC3アプリはECSが最適。LambdaはAPI・バッチ・自動化処理で併用するのが効果的</p></div>
+</div>
+
+<!-- ── S14: 付録D ── -->
+<div class="slide" id="s14">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <span class="badge-appendix">付録 D</span>
+    <h2>Lambda が活きる用途と ECS との使い分け：「アプリはECS・自動化はLambda」</h2>
+  </div>
+  <div class="s-body" style="flex-direction:row; gap:8px;">
+    <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+      <div style="background:#FF9900; color:#232F3E; border-radius:4px; padding:4px 8px; font-size:10.5px; font-weight:700; text-align:center; flex-shrink:0;">Lambda が向いている用途（EUCの自動化・バッチ）</div>
+      <div style="background:#FFFDE7; border-radius:4px; padding:7px 8px; border-left:4px solid #FF9900; flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;"><b style="font-size:11px; color:#E65100;">ファイル処理・変換</b><span style="background:#FF9900; color:#232F3E; padding:1px 6px; border-radius:3px; font-size:8.5px; font-weight:700;">月数十円〜</span></div><p style="font-size:9px; color:#546E7A;">S3にExcelアップロード → CSV変換・集計 → Slack通知</p></div>
+      <div style="background:#FFFDE7; border-radius:4px; padding:7px 8px; border-left:4px solid #FF9900; flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;"><b style="font-size:11px; color:#E65100;">定期バッチ処理</b><span style="background:#FF9900; color:#232F3E; padding:1px 6px; border-radius:3px; font-size:8.5px; font-weight:700;">月数百円〜</span></div><p style="font-size:9px; color:#546E7A;">毎朝9時に売上データ集計・レポートを自動生成・送信</p></div>
+      <div style="background:#FFFDE7; border-radius:4px; padding:7px 8px; border-left:4px solid #FF9900; flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;"><b style="font-size:11px; color:#E65100;">軽量 REST API</b><span style="background:#FF9900; color:#232F3E; padding:1px 6px; border-radius:3px; font-size:8.5px; font-weight:700;">従量課金</span></div><p style="font-size:9px; color:#546E7A;">API Gateway + Lambda でWebhook受信・社内システム連携</p></div>
+      <div style="background:#FFFDE7; border-radius:4px; padding:7px 8px; border-left:4px solid #FF9900; flex:1;"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:3px;"><b style="font-size:11px; color:#E65100;">イベント連携・通知</b><span style="background:#FF9900; color:#232F3E; padding:1px 6px; border-radius:3px; font-size:8.5px; font-weight:700;">月数十円〜</span></div><p style="font-size:9px; color:#546E7A;">DBレコード変更をトリガーにメール送信・Slack投稿</p></div>
+      <div style="background:#FF9900; border-radius:4px; padding:5px 8px; flex-shrink:0; font-size:9.5px; font-weight:700; color:#232F3E;">アイドル時コスト 0円　たまにしか動かない処理なら ECS の1/10以下のコストで実現可能</div>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+      <div style="background:#4527A0; color:white; border-radius:4px; padding:4px 8px; font-size:10.5px; font-weight:700; text-align:center; flex-shrink:0;">ECS が向いている用途（常時アクセス・WebUI）</div>
+      <div style="background:#EDE7F6; border-radius:4px; padding:7px 8px; border-left:4px solid #4527A0; flex:1;"><b style="font-size:11px; color:#4527A0;">常時アクセスする WebUI</b><p style="font-size:9px; color:#546E7A; margin-top:3px;">StreamlitのダッシュボードのようにF5で即レスポンスが必要なもの</p></div>
+      <div style="background:#EDE7F6; border-radius:4px; padding:7px 8px; border-left:4px solid #4527A0; flex:1;"><b style="font-size:11px; color:#4527A0;">リアルタイム通信・WebSocket</b><p style="font-size:9px; color:#546E7A; margin-top:3px;">チャット・ライブ更新・ストリーミングなど接続維持が必要なもの</p></div>
+      <div style="background:#EDE7F6; border-radius:4px; padding:7px 8px; border-left:4px solid #4527A0; flex:1;"><b style="font-size:11px; color:#4527A0;">Next.js SSR・フル機能 WebApp</b><p style="font-size:9px; color:#546E7A; margin-top:3px;">サーバサイドレンダリングや動的ルーティングを使うもの</p></div>
+      <div style="background:#EDE7F6; border-radius:4px; padding:7px 8px; border-left:4px solid #4527A0; flex:1;"><b style="font-size:11px; color:#4527A0;">重い処理・大きなモデル</b><p style="font-size:9px; color:#546E7A; margin-top:3px;">機械学習モデル・画像処理など起動に時間がかかるもの</p></div>
+      <div style="background:#4527A0; border-radius:4px; padding:5px 8px; flex-shrink:0; font-size:9.5px; font-weight:700; color:white;">常時稼働でコスト一定　管理が楽・スケールアウト対応・今回のPOC構成をそのまま移行できる</div>
+    </div>
+  </div>
+  <div style="background:#232F3E; padding:5px 16px; flex-shrink:0;"><p style="font-size:9.5px; color:white;"><span style="color:#FF9900; font-weight:700;">推奨構成：</span>WebUI・常時アクセスアプリ → ECS　　ファイル処理・バッチ・Slack通知・API連携 → Lambda　　GitHub Actions の CI/CD はどちらにも使える</p></div>
+</div>
+
+<!-- ── S15: 付録E ── -->
+<div class="slide" id="s15">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <span class="badge-appendix">付録 E</span>
+    <h2>AWSへPOCアプリをデプロイするために必要なスキルセット全体マップ</h2>
+  </div>
+  <div class="s-body" style="gap:5px; padding:6px 16px;">
+    <div class="skill-timeline" style="flex:1;">
+      <div class="skill-col">
+        <div class="skill-col-head" style="background:#00695C;"><span>今すぐ〜1ヶ月<br>POC基礎固め</span><span class="phase-badge">✅ 実証済み</span></div>
+        <div class="skill-items">
+          <div class="skill-item"><div><div class="si-name">Linux 基本コマンド</div><div class="si-note">cd/ls/cat/grep/sudo</div></div><span class="skill-badge" style="background:#00695C;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">SSH・公開鍵認証</div><div class="si-note">鍵生成・接続・設定</div></div><span class="skill-badge" style="background:#00695C;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">UFW・fail2ban</div><div class="si-note">ポート制御・ブロック</div></div><span class="skill-badge" style="background:#00695C;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">systemd</div><div class="si-note">起動・停止・ログ確認</div></div><span class="skill-badge" style="background:#00695C;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">Caddy / Nginx</div><div class="si-note">プロキシ設定・TLS</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+          <div class="skill-item"><div><div class="si-name">Docker 基礎</div><div class="si-note">build/run/compose</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+        </div>
+        <div style="background:#00695C; padding:3px 6px; font-size:8px; color:white; font-weight:700;">🎯 VirtualBox Ubuntu + 3アプリ稼働</div>
+      </div>
+      <div class="skill-col">
+        <div class="skill-col-head" style="background:#0288D1;"><span>1〜2ヶ月<br>AWS入門・接続</span><span class="phase-badge">🔧 Phase 2前半</span></div>
+        <div class="skill-items">
+          <div class="skill-item"><div><div class="si-name">AWS アカウント設計</div><div class="si-note">IAM ユーザー・MFA設定</div></div><span class="skill-badge" style="background:#0288D1;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">VPC・サブネット</div><div class="si-note">パブリック/プライベート分離</div></div><span class="skill-badge" style="background:#0288D1;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">Security Group</div><div class="si-note">インバウンド制御</div></div><span class="skill-badge" style="background:#0288D1;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">VPN Site-to-Site</div><div class="si-note">社内↔AWS 接続設定</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+          <div class="skill-item"><div><div class="si-name">ECR（イメージ管理）</div><div class="si-note">docker push/pull</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+          <div class="skill-item"><div><div class="si-name">GitHub Actions + AWS</div><div class="si-note">OIDC・自動push</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+        </div>
+        <div style="background:#0288D1; padding:3px 6px; font-size:8px; color:white; font-weight:700;">🎯 社内LANからVPN経由でAWSに到達</div>
+      </div>
+      <div class="skill-col">
+        <div class="skill-col-head" style="background:#4527A0;"><span>2〜4ヶ月<br>コンテナ・DBデプロイ</span><span class="phase-badge">📦 Phase 2後半</span></div>
+        <div class="skill-items">
+          <div class="skill-item"><div><div class="si-name">ECS タスク定義</div><div class="si-note">CPU/Mem・env・ポート</div></div><span class="skill-badge" style="background:#4527A0;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">ECS サービス設定</div><div class="si-note">desiredCount・ヘルスチェック</div></div><span class="skill-badge" style="background:#4527A0;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">ALB（内部）設定</div><div class="si-note">ターゲットグループ・HTTPS</div></div><span class="skill-badge" style="background:#4527A0;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">RDS 構築</div><div class="si-note">サブネットG・MultiAZ</div></div><span class="skill-badge" style="background:#4527A0;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">Secrets Manager</div><div class="si-note">DB接続情報の安全管理</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+          <div class="skill-item"><div><div class="si-name">CloudWatch</div><div class="si-note">ログ・アラート設定</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+        </div>
+        <div style="background:#4527A0; padding:3px 6px; font-size:8px; color:white; font-weight:700;">🎯 3アプリ + RDS が AWS 上で稼働</div>
+      </div>
+      <div class="skill-col">
+        <div class="skill-col-head" style="background:#FF9900;"><span style="color:#232F3E;">4〜6ヶ月<br>IaC・自動化・本番化</span><span class="phase-badge" style="background:#232F3E;">🚀 Phase 3</span></div>
+        <div class="skill-items">
+          <div class="skill-item"><div><div class="si-name">Terraform 基礎</div><div class="si-note">VPC・ECS・RDSをHCLで定義</div></div><span class="skill-badge" style="background:#FF9900; color:#232F3E;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">IAM ポリシー設計</div><div class="si-note">最小権限・ロール設計</div></div><span class="skill-badge" style="background:#FF9900; color:#232F3E;">★★★</span></div>
+          <div class="skill-item"><div><div class="si-name">CI/CD 全自動化</div><div class="si-note">push→test→build→deploy</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+          <div class="skill-item"><div><div class="si-name">Route 53 Private</div><div class="si-note">app.internal DNS設定</div></div><span class="skill-badge" style="background:#90A4AE;">★★☆</span></div>
+          <div class="skill-item"><div><div class="si-name">コスト最適化</div><div class="si-note">Cost Explorer・タグ管理</div></div><span class="skill-badge" style="background:#ECEFF1; color:#546E7A;">★☆☆</span></div>
+          <div class="skill-item"><div><div class="si-name">GuardDuty / WAF</div><div class="si-note">脅威検知・境界防御</div></div><span class="skill-badge" style="background:#ECEFF1; color:#546E7A;">★☆☆</span></div>
+        </div>
+        <div style="background:#FF9900; padding:3px 6px; font-size:8px; color:#232F3E; font-weight:700;">🎯 再現可能・自動化された本番環境</div>
+      </div>
+    </div>
+  </div>
+  <div class="s-footer"><p>★★★ 必須（今すぐ着手）　★★☆ 重要（習得推奨）　★☆☆ 応用（将来対応）　　すべてのスキルはcopilot + 実機で学習コストを最小化できる</p></div>
+</div>
+
+<!-- ── S16: 付録F ── -->
+<div class="slide" id="s16">
+  <div class="s-header" style="background:#232F3E; height:44px;">
+    <span class="badge-appendix">付録 F</span>
+    <h2>座学 × 実践：スキル習得の具体的な方法ガイド</h2>
+  </div>
+  <div style="background:#1A2535; padding:4px 16px; flex-shrink:0;">
+    <p style="font-size:10px; color:white;"><span style="color:#FF9900; font-weight:700;">基本方針：</span>「座学で概念を掴む（30分）→ copilot に聞きながら手を動かす（2時間）→ POC手順書に追記」を1サイクルとして毎週回す</p>
+  </div>
+  <div class="s-body" style="flex-direction:row; gap:8px; padding:6px 16px;">
+    <div class="learn-col">
+      <div class="learn-col-head" style="background:#1565C0;">📖 座学リソース（概念を掴む）</div>
+      <div class="learn-card" style="background:#E3F2FD;"><div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#FF9900;"></div><span class="learn-tag" style="background:#FF9900; color:#232F3E;">AWS公式</span><h4 style="color:#E65100; font-size:11px;">AWS Skill Builder（無料）</h4><ul style="padding-left:12px;"><li>Cloud Practitioner Essentials（日本語）</li><li>AWS Technical Essentials</li><li>各サービスの10〜20分ハンズオン動画</li></ul></div>
+      <div class="learn-card" style="background:#E3F2FD;"><div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#1565C0;"></div><span class="learn-tag" style="background:#1565C0;">資格</span><h4 style="color:#1565C0; font-size:11px;">AWS 認定資格（推奨：SAA）</h4><ul style="padding-left:12px;"><li>Solutions Architect Associateが情シスに最適</li><li>VPC・ECS・RDS・IAMを体系的に学べる</li><li>Udemyの「AWS SAA対策」コース（日本語）が定番</li></ul></div>
+      <div class="learn-card" style="background:#EDE7F6;"><div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#4527A0;"></div><span class="learn-tag" style="background:#4527A0;">動画</span><h4 style="color:#4527A0; font-size:11px;">Udemy / YouTube（日本語）</h4><ul style="padding-left:12px;"><li>「AWS入門」で検索・評価順上位を選ぶ</li><li>「ゼロからAWSを学ぶ」シリーズが初心者向け</li><li>Docker/Terraformも日本語コースが充実</li></ul></div>
+    </div>
+    <div class="learn-col">
+      <div class="learn-col-head" style="background:#00695C;">🔧 実践リソース（手を動かして定着）</div>
+      <div class="learn-card" style="background:#E0F2F1;"><div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#00695C;"></div><span class="learn-tag" style="background:#00695C;">最重要</span><h4 style="color:#00695C; font-size:11px;">POC手順書をそのまま実機で再現</h4><ul style="padding-left:12px;"><li>ubuntu_poc_setup.md を手順書なしで再現できるまで繰り返す</li><li>VirtualBox → 物理サーバ → AWSと環境を変えて再挑戦</li><li>エラーをわざと起こしてトラブルシュートの練習</li></ul></div>
+      <div class="learn-card" style="background:#FFFDE7;"><div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#FF9900;"></div><span class="learn-tag" style="background:#FF9900; color:#232F3E;">AWS実践</span><h4 style="color:#E65100; font-size:11px;">AWS ハンズオン（無料枠を活用）</h4><ul style="padding-left:12px;"><li>AWSアカウント作成 → Free Tier で VPC + EC2 を手動構築</li><li>ECS Fargate で Hello World コンテナを動かす</li><li>RDS t3.microを作成・接続・削除まで通しで実施</li></ul></div>
+      <div class="learn-card" style="background:#E8EAF6;"><div style="position:absolute; left:0; top:0; bottom:0; width:4px; background:#1E2761;"></div><span class="learn-tag" style="background:#1E2761;">copilot活用</span><h4 style="color:#1E2761; font-size:11px;">copilot と一緒に学ぶ（最速習得）</h4><ul style="padding-left:12px;"><li>「このAWSエラーの原因を教えて」→ ログを貼るだけで解説</li><li>「TerraformでVPCを作って」→ HCLを生成・解説してもらう</li><li>「この設定は最小権限か確認して」→ IAMレビュー</li></ul></div>
+    </div>
+  </div>
+  <div style="background:#232F3E; padding:3px 16px; flex-shrink:0;"><p style="font-size:9px; color:#546E7A; font-weight:700;">推奨週次サイクル</p></div>
+  <div class="week-row" style="padding:0 16px 6px; flex-shrink:0;">
+    <div class="week-item" style="background:#1565C0;"><div class="wd">月・火：座学 30分</div><div class="ws">Skill Builder / Udemy</div></div>
+    <div class="week-item" style="background:#00695C;"><div class="wd">水・木：copilot 実装</div><div class="ws">手を動かしてコード生成</div></div>
+    <div class="week-item" style="background:#FF9900;"><div class="wd" style="color:#232F3E;">金：POC 実機検証</div><div class="ws" style="color:rgba(35,47,62,.7);">VirtualBox / AWS 実環境</div></div>
+    <div class="week-item" style="background:#4527A0;"><div class="wd">随時：手順書更新</div><div class="ws">作業ログをそのまま記録</div></div>
+  </div>
+</div>
+
+</div><!-- /slide-wrap -->
+
+<!-- THUMBNAILS -->
+<div class="thumb-row" id="thumbRow"></div>
+
+</div><!-- /stage -->
+
+<script>
+let current = 0;
+const slides = document.querySelectorAll('.slide');
+const total = slides.length;
+
+const thumbColors = [
+  '#232F3E','#232F3E','#232F3E','#00695C','#232F3E',
+  '#232F3E','#232F3E','#232F3E','#1E2761','#232F3E',
+  '#232F3E','#232F3E','#232F3E','#232F3E','#232F3E','#232F3E'
+];
+
+// build thumbnails
+const thumbRow = document.getElementById('thumbRow');
+for (let i = 0; i < total; i++) {
+  const t = document.createElement('div');
+  t.className = 'thumb' + (i === 0 ? ' active' : '');
+  t.style.background = thumbColors[i] || '#232F3E';
+  t.textContent = i + 1;
+  t.onclick = () => goTo(i);
+  thumbRow.appendChild(t);
+}
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  document.querySelectorAll('.thumb')[current].classList.remove('active');
+  current = Math.max(0, Math.min(total - 1, n));
+  slides[current].classList.add('active');
+  document.querySelectorAll('.thumb')[current].classList.add('active');
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+  document.getElementById('prevBtn').disabled = current === 0;
+  document.getElementById('nextBtn').disabled = current === total - 1;
+}
+
+function changeSlide(dir) { goTo(current + dir); }
+
+// keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   changeSlide(-1);
+});
+
+goTo(0);
+</script>
+</body>
+</html>

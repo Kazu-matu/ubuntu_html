@@ -1,0 +1,1520 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ubuntu & AWS 移行・学習ポータル</title>
+    <meta name="description" content="Windows SEのためのLinux/クラウド・パラダイムシフト学習リソースポータル。物理PoC構成からセキュアなAWS移行、自動化、ロードマップまでの一連のガイドを整理しています。">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root[data-theme="dark"] {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #0f172a;
+            --card-bg: rgba(15, 23, 42, 0.65);
+            --card-border: rgba(56, 189, 248, 0.15);
+            --card-border-hover: rgba(56, 189, 248, 0.4);
+            --card-glow: rgba(56, 189, 248, 0.05);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-orange: #ff9900;
+            --accent-green: #34d399;
+            --gradient-primary: linear-gradient(135deg, #38bdf8 0%, #a855f7 100%);
+            --header-gradient: radial-gradient(circle at top right, rgba(168, 85, 247, 0.15), transparent 60%),
+                              radial-gradient(circle at top left, rgba(56, 189, 248, 0.15), transparent 50%);
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -4px rgba(0, 0, 0, 0.3);
+            --shadow-glow: 0 0 20px rgba(56, 189, 248, 0.15);
+            --glass-bg: rgba(15, 23, 42, 0.75);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --scrollbar-thumb: #334155;
+            --scrollbar-track: #0f172a;
+        }
+
+        :root[data-theme="light"] {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.85);
+            --card-border: rgba(2, 136, 209, 0.12);
+            --card-border-hover: rgba(2, 136, 209, 0.35);
+            --card-glow: rgba(2, 136, 209, 0.02);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent-blue: #0288d1;
+            --accent-purple: #7c3aed;
+            --accent-orange: #e65100;
+            --accent-green: #059669;
+            --gradient-primary: linear-gradient(135deg, #0288d1 0%, #7c3aed 100%);
+            --header-gradient: radial-gradient(circle at top right, rgba(124, 58, 237, 0.05), transparent 60%),
+                              radial-gradient(circle at top left, rgba(2, 136, 209, 0.06), transparent 50%);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            --shadow-lg: 0 10px 25px -5px rgba(2, 136, 209, 0.08), 0 8px 10px -6px rgba(2, 136, 209, 0.05);
+            --shadow-glow: 0 0 15px rgba(2, 136, 209, 0.1);
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(0, 0, 0, 0.06);
+            --scrollbar-thumb: #cbd5e1;
+            --scrollbar-track: #f1f5f9;
+        }
+
+        /* Base Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', 'Noto Sans JP', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            line-height: 1.6;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-blue);
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* Header / Hero Section */
+        header {
+            position: relative;
+            background: var(--header-gradient);
+            padding: 56px 0 40px 0;
+            border-bottom: 1px solid var(--card-border);
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: var(--gradient-primary);
+            opacity: 0.3;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .header-main {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .portal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--gradient-primary);
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            padding: 6px 14px;
+            border-radius: 9999px;
+            margin-bottom: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .portal-title {
+            font-size: clamp(28px, 4vw, 42px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+            margin-bottom: 12px;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .portal-subtitle {
+            font-size: clamp(14px, 1.8vw, 17px);
+            color: var(--text-secondary);
+            max-width: 680px;
+            font-weight: 400;
+        }
+
+        /* Theme Toggle & Toolbar */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .theme-toggle-btn {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .theme-toggle-btn .fa-sun {
+            display: none;
+        }
+
+        [data-theme="light"] .theme-toggle-btn .fa-sun {
+            display: block;
+        }
+
+        [data-theme="light"] .theme-toggle-btn .fa-moon {
+            display: none;
+        }
+
+        [data-theme="dark"] .theme-toggle-btn .fa-moon {
+            display: block;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 16px;
+            margin-top: 32px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--card-border-hover);
+        }
+
+        .stat-num {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            margin-bottom: 2px;
+        }
+
+        .stat-num span {
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Search & Filter Section */
+        .filter-section {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--card-border);
+            padding: 20px 0;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: background-color 0.3s ease;
+        }
+
+        .filter-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-wrapper {
+            position: relative;
+            flex: 1;
+            min-width: 280px;
+            max-width: 480px;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            padding: 12px 16px 12px 42px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .filter-tabs::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            padding: 10px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            background: var(--glass-bg);
+            border-color: var(--card-border-hover);
+            box-shadow: var(--shadow-sm);
+            font-weight: 600;
+        }
+
+        /* Main Content Grid */
+        main {
+            padding: 48px 0 80px 0;
+            flex: 1;
+        }
+
+        .resource-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 480px) {
+            .resource-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Resource Card */
+        .resource-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .resource-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 20px;
+            padding: 1px;
+            background: transparent;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            pointer-events: none;
+            transition: background 0.3s ease;
+        }
+
+        .resource-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--card-border-hover);
+            box-shadow: var(--shadow-lg), var(--shadow-glow);
+            background: var(--bg-secondary);
+        }
+
+        .resource-card:hover::before {
+            background: var(--gradient-primary);
+            opacity: 0.3;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .card-icon-wrapper {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Color Coding by Categories */
+        .cat-proposal {
+            background: linear-gradient(135deg, #f59e0b 0%, #ff9900 100%);
+        }
+        .cat-guide {
+            background: linear-gradient(135deg, #0288d1 0%, #00d2ff 100%);
+        }
+        .cat-diagram {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+        }
+        .cat-pptx {
+            background: linear-gradient(135deg, #ef4444 0%, #c62828 100%);
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .card-badge {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .badge-type {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+        }
+
+        .badge-cat-proposal {
+            background: rgba(245, 158, 11, 0.12);
+            color: var(--accent-orange);
+            border: 0.5px solid rgba(245, 158, 11, 0.2);
+        }
+        .badge-cat-guide {
+            background: rgba(2, 136, 209, 0.12);
+            color: var(--accent-blue);
+            border: 0.5px solid rgba(2, 136, 209, 0.2);
+        }
+        .badge-cat-diagram {
+            background: rgba(124, 58, 237, 0.12);
+            color: var(--accent-purple);
+            border: 0.5px solid rgba(124, 58, 237, 0.2);
+        }
+        .badge-cat-pptx {
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            border: 0.5px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.4;
+            margin-bottom: 8px;
+            transition: color 0.2s;
+        }
+
+        .resource-card:hover .card-title {
+            color: var(--accent-blue);
+        }
+
+        .card-desc {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 24px;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            padding-top: 16px;
+        }
+
+        .tag {
+            font-size: 11px;
+            background: var(--bg-primary);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 500;
+        }
+
+        .card-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: auto;
+        }
+
+        .card-btn {
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: #ffffff;
+            border: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            color: var(--text-primary);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            transform: translateY(-1px);
+        }
+
+        /* SVG Viewer Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 1000;
+            background: rgba(5, 8, 16, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.open {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-container {
+            background: var(--bg-secondary);
+            border: 1px solid var(--card-border);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 1024px;
+            height: 90vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: modalScaleUp 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalScaleUp {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--glass-bg);
+        }
+
+        .modal-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-title-icon {
+            font-size: 18px;
+            color: var(--accent-purple);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-btn {
+            background: var(--bg-primary);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .modal-btn:hover {
+            border-color: var(--accent-blue);
+            color: var(--accent-blue);
+            background: var(--glass-bg);
+        }
+
+        .btn-close {
+            font-size: 16px;
+            margin-left: 8px;
+        }
+
+        .btn-close:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .modal-body {
+            flex: 1;
+            background: var(--bg-primary);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: grab;
+        }
+
+        .modal-body:active {
+            cursor: grabbing;
+        }
+
+        .modal-viewport {
+            width: 100%;
+            height: 100%;
+            max-width: 95%;
+            max-height: 95%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-origin: center center;
+            transition: transform 0.1s ease-out;
+            user-select: none;
+            pointer-events: none; /* Let drag event happen on modal-body */
+        }
+
+        .modal-viewport img {
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            pointer-events: none;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--card-border);
+            background: var(--glass-bg);
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .modal-footer-desc {
+            max-width: 75%;
+        }
+
+        .modal-footer-action {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--card-border);
+            padding: 40px 0;
+            margin-top: auto;
+            color: var(--text-muted);
+            font-size: 13px;
+            transition: background-color 0.3s ease;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            color: var(--text-secondary);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: var(--accent-blue);
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .header-actions {
+                justify-content: flex-end;
+            }
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-wrapper {
+                max-width: 100%;
+            }
+            .footer-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            .footer-links {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="header-main">
+                <div class="portal-badge">
+                    <i class="fa-solid fa-server"></i> IT Department Portal
+                </div>
+                <h1 class="portal-title">Ubuntu & AWS 移行・学習ポータル</h1>
+                <div style="text-align:center;margin:18px 0 0 0;">
+                    <a href="./Modern_Infrastructure_Blueprint_gallery.html" target="_blank" style="display:inline-block;padding:12px 28px;background:#3b82f6;color:#fff;font-weight:600;border-radius:8px;text-decoration:none;font-size:1.1em;box-shadow:0 2px 8px #0003;transition:background 0.2s;">Modern Infrastructure Blueprint<br>プレゼン画像ギャラリー ↗</a>
+                </div>
+                <p class="portal-subtitle">
+                    Windows SEのためのLinux/クラウド・パラダイムシフト学習リソース。物理PoC構成からセキュアなAWS移行、自動化、ロードマップにいたる一連の資料を体系的にナビゲートします。
+                </p>
+                
+                <!-- Stats Row -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-docs"><span>0</span></div>
+                        <div class="stat-label">ドキュメント (HTML)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-diagrams"><span>0</span></div>
+                        <div class="stat-label">システム構成図 (SVG)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-presentations"><span>0</span></div>
+                        <div class="stat-label">プレゼン原本 (PPTX)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-num" id="stat-all"><span>0</span></div>
+                        <div class="stat-label">総リソース数</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button class="theme-toggle-btn" id="theme-toggle" title="テーマを切り替える" aria-label="Toggle Theme">
+                    <i class="fa-solid fa-moon"></i>
+                    <i class="fa-solid fa-sun"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search & Filter Stickbar -->
+    <section class="filter-section">
+        <div class="container filter-container">
+            <!-- Search input -->
+            <div class="search-wrapper">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="search-input" class="search-input" placeholder="タイトルや解説、タグから検索..." aria-label="Search resources">
+            </div>
+
+            <!-- Categories Tabs -->
+            <div class="filter-tabs" id="filter-tabs">
+                <button class="tab-btn active" data-filter="all">
+                    <i class="fa-solid fa-grip-vertical"></i> すべて
+                </button>
+                <button class="tab-btn" data-filter="proposal-guide">
+                    <i class="fa-solid fa-book-open"></i> 提案書・ガイド
+                </button>
+                <button class="tab-btn" data-filter="architecture">
+                    <i class="fa-solid fa-diagram-project"></i> インフラ構成図
+                </button>
+                <button class="tab-btn" data-filter="roadmap">
+                    <i class="fa-solid fa-route"></i> 学習・ロードマップ
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <main class="container">
+        <div class="resource-grid" id="resource-grid">
+            <!-- Resource Cards dynamically inserted here -->
+        </div>
+    </main>
+
+    <!-- Interactive SVG Modal Viewer -->
+    <dialog class="modal" id="viewer-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <div class="modal-title-wrap">
+                    <i class="fa-solid fa-diagram-project modal-title-icon"></i>
+                    <span class="modal-title" id="modal-title">ダイアグラムプレビュー</span>
+                </div>
+                <div class="modal-controls">
+                    <button class="modal-btn" id="modal-zoom-in" title="拡大"><i class="fa-solid fa-plus"></i></button>
+                    <button class="modal-btn" id="modal-zoom-out" title="縮小"><i class="fa-solid fa-minus"></i></button>
+                    <button class="modal-btn" id="modal-zoom-reset" title="リセット"><i class="fa-solid fa-arrows-to-eye"></i></button>
+                    <button class="modal-btn btn-close" id="modal-close" title="閉じる"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <div class="modal-viewport" id="modal-viewport">
+                    <img id="modal-image" src="" alt="ダイアグラム">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <div class="modal-footer-desc">
+                    <p id="modal-description"></p>
+                </div>
+                <div class="modal-footer-action">
+                    <a id="modal-link-open" href="" target="_blank" class="card-btn btn-primary" style="padding: 6px 14px; font-size: 12px;">別窓で直接開く ↗</a>
+                </div>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <i class="fa-solid fa-cubes"></i> Ubuntu & AWS Portal — IT Dept
+            </div>
+            <div>
+                © 2026 Information Systems Department. All rights reserved.
+            </div>
+            <div class="footer-links">
+                <a href="#top"><i class="fa-solid fa-arrow-up"></i> トップへ戻る</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Portal Logic -->
+    <script>
+        // Resource Database
+        const resources = [
+            // HTML Documents
+            {
+                id: "aws-proposal",
+                title: "クラウド移行・AWS活用 情報システム部門提案書",
+                filename: "AWS_移行提案書_情報システム部門.html",
+                type: "html",
+                category: "proposal-guide",
+                catBadge: "戦略提案書",
+                desc: "物理サーバでのPoC検証結果を踏まえ、AWS閉域網（VPN＋内部ALB）への移行シナリオを解説するインタラクティブスライド型提案書。IT内製化の意義や、生成AIと協働するロードマップを記述。",
+                tags: ["AWS移行", "内製化", "IT戦略", "スライド"],
+                fileUrl: "./html/AWS_移行提案書_情報システム部門.html",
+                iconClass: "fa-solid fa-display",
+                catColorClass: "cat-proposal"
+            },
+            {
+                id: "ubuntu-setup-guide",
+                title: "Ubuntu Server インフラ構成セットアップガイド",
+                filename: "ubuntu_server_infra_setup_guide.html",
+                type: "html",
+                category: "proposal-guide",
+                catBadge: "技術ガイド",
+                desc: "FastAPI、Streamlit、Next.jsの3つのアプリケーションをsystemdによる自動起動サービスとして設定し、Caddyを用いたリバースプロキシ設定、UFW/fail2banによる防御、自動バックアップ、自動更新までを解説する実践的ガイド。",
+                tags: ["Ubuntu", "FastAPI", "Caddy", "systemd", "セキュリティ"],
+                fileUrl: "./html/ubuntu_server_infra_setup_guide.html",
+                iconClass: "fa-solid fa-book",
+                catColorClass: "cat-guide"
+            },
+            {
+                id: "paradigm-shift-guide",
+                title: "Windows SEのためのUbuntu/Linux世界観入門：パラダイム転換ガイド",
+                filename: "code_artifact.html",
+                type: "html",
+                category: "proposal-guide",
+                catBadge: "学習ガイド",
+                desc: "RDPから「VSCode + SSH」、IISから「Caddy/OSS」、AD管理から「IAM/CLI」など、Windows SEがLinuxやクラウドを学ぶ際に生じる考え方のギャップを埋め、その合理性を丁寧に紐解く解説ドキュメント。",
+                tags: ["Windows SE", "Linux基礎", "パラダイム転換", "セキュリティ"],
+                fileUrl: "./html/code_artifact.html",
+                iconClass: "fa-solid fa-graduation-cap",
+                catColorClass: "cat-guide"
+            },
+            {
+                id: "modern-web-map",
+                title: "モダンWebサーバ構成：魔法の技術マップ",
+                filename: "web.html",
+                type: "html",
+                category: "proposal-guide",
+                catBadge: "補助教材",
+                desc: "モダンなWebサーバを構成する主要ツール（Caddy, Ansible, Cockpit, Restic, UFW）の役割を日常的な比喩（コンシェルジュやレシピ等）を用いて分かりやすく整理した、初心者・移行期SE向けの補助教材ガイド。",
+                tags: ["Web構成", "Ansible", "Restic", "比喩解説"],
+                fileUrl: "./html/web.html",
+                iconClass: "fa-solid fa-wand-magic-sparkles",
+                catColorClass: "cat-guide"
+            },
+            {
+                id: "poc-quick-strategy",
+                title: "PoC クイックスタート戦略チェックリスト",
+                filename: "poc_quick_start_strategy.html",
+                type: "html",
+                category: "proposal-guide",
+                catBadge: "実践ロードマップ",
+                desc: "現場（EUC）主導の開発を安全にホストするために、情シスが「今すぐ行うべきPoC（Caddy+UFWの簡易構成）」と、「次の安定化（バックアップ等）」、および「将来の本格検討（コンテナ・AWS）」を整理したインタラクティブチェックリスト。",
+                tags: ["PoC", "Caddy", "チェックリスト", "ITガバナンス"],
+                fileUrl: "./html/poc_quick_start_strategy.html",
+                iconClass: "fa-solid fa-clipboard-check",
+                catColorClass: "cat-guide"
+            },
+
+            // SVG Diagrams
+            {
+                id: "diag-aws-private",
+                title: "AWS 閉域網インフラ構成図",
+                filename: "aws_private_architecture.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "インフラ構成図",
+                desc: "Transit Gateway、VPN接続、内部ALB（internet-facing: false）を組み合わせ、インターネットから完全に隔離されたセキュアな社内ネットワーク限定のAWS環境モデル図。",
+                tags: ["AWS", "VPC", "ALB", "セキュリティ"],
+                fileUrl: "./svg/aws_private_architecture.svg",
+                iconClass: "fa-solid fa-diagram-project",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-aws-layers",
+                title: "AWS フルスタック階層設計図",
+                filename: "aws_full_stack_layers.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "インフラ構成図",
+                desc: "ユーザーリクエストがALB、ECS/Fargate上のコンテナアプリケーション（FastAPI, Streamlit, Next.js）、バックエンドのRDS (PostgreSQL)へ繋がるAWS上でのフルスタックレイヤー構造図。",
+                tags: ["AWS", "ECS", "Fargate", "RDS"],
+                fileUrl: "./svg/aws_full_stack_layers.svg",
+                iconClass: "fa-solid fa-layer-group",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-caddy-proxy",
+                title: "Caddy リバースプロキシ・ルーティング解説図",
+                filename: "caddy_reverse_proxy_explained.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "インフラ構成図",
+                desc: "CaddyサーバーがURLのドメイン名（api/dashboard/app）やパスを自動識別し、localhostで稼働するFastAPI(8001)、Streamlit(8501)、Next.js(3000)へマッピングする仕組み図。",
+                tags: ["Caddy", "リバースプロキシ", "HTTPS", "DNS"],
+                fileUrl: "./svg/caddy_reverse_proxy_explained.svg",
+                iconClass: "fa-solid fa-arrows-split-up-and-left",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-vbox-nw",
+                title: "VirtualBox 検証環境ネットワーク構成図",
+                filename: "virtualbox_network_overview.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "検証ネットワーク",
+                desc: "ローカルPC上で安全かつ再現可能な環境を作るための、NAT、ホストオンリー、ブリッジなどVirtualBox内のネットワーク形態と、それぞれの設定によるアクセス可否の解説図。",
+                tags: ["VirtualBox", "検証環境", "オンプレミス", "NW"],
+                fileUrl: "./svg/virtualbox_network_overview.svg",
+                iconClass: "fa-solid fa-network-wired",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-local-aws-map",
+                title: "ローカル構成からAWSサービスへの対応マップ",
+                filename: "local_to_aws_mapping.svg",
+                type: "svg",
+                category: "roadmap",
+                catBadge: "対応マップ",
+                desc: "オンプレミス/ローカルPC上のツール（UFW、SQLite、Caddy）が、AWSクラウド移行後にどのサービス（Security Group、RDS PostgreSQL、ALB）へ対応・進化するかを対比したインフラマップ図。",
+                tags: ["インフラ対比", "AWSマッピング", "移行設計"],
+                fileUrl: "./svg/local_to_aws_mapping.svg",
+                iconClass: "fa-solid fa-map",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-aws-roadmap",
+                title: "クラウドエンジニア学習ロードマップ",
+                filename: "aws_learning_roadmap.svg",
+                type: "svg",
+                category: "roadmap",
+                catBadge: "ロードマップ",
+                desc: "検証環境から本番AWS運用までの3フェーズ（Linux基本・Docker/ECS移行・Terraformによるコード化）に分け、情シスが習得すべきスキルを段階的に示したエンジニアロードマップ図。",
+                tags: ["ロードマップ", "スキル習得", "キャリアパス"],
+                fileUrl: "./svg/aws_learning_roadmap.svg",
+                iconClass: "fa-solid fa-route",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-skill-continuity",
+                title: "Windows SEからLinux/Cloudへのスキル連続性マップ",
+                filename: "skill_continuity_map.svg",
+                type: "svg",
+                category: "roadmap",
+                catBadge: "対応マップ",
+                desc: "Active DirectoryやIIS、RDP、PowerShellといったWindows SEとしての実績・ノウハウが、Linuxやクラウド（IAM、Caddy/Nginx、SSH、Bash）でどのように連続して活きるかを示したスキル対応図。",
+                tags: ["Windows SE", "Linux", "スキル移行", "対照図"],
+                fileUrl: "./svg/skill_continuity_map.svg",
+                iconClass: "fa-solid fa-bridge",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-bridge-metaphor",
+                title: "オンプレミスからクラウドへの架け橋概念図",
+                filename: "bridge_metaphor.svg",
+                type: "svg",
+                category: "roadmap",
+                catBadge: "概念図",
+                desc: "従来のオンプレインフラ構築モデルからクラウドネイティブなアプローチへのマインドセットの移行を「架け橋」に例えて表現した、理解促進のためのメタファーイメージ図。",
+                tags: ["概念図", "マインドセット", "技術移行"],
+                fileUrl: "./svg/bridge_metaphor.svg",
+                iconClass: "fa-solid fa-bridge-water",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-ecs-lambda",
+                title: "ECS Fargate vs AWS Lambda 比較概念図",
+                filename: "ecs_vs_lambda_comparison.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "インフラ比較",
+                desc: "コンテナを常時稼働させる「ECS Fargate」と、イベント発生時のみコードを実行するサーバーレス「AWS Lambda」の起動特性、コストモデル、および適したシステムアーキテクチャの対比図。",
+                tags: ["ECS", "Lambda", "サーバーレス", "インフラ比較"],
+                fileUrl: "./svg/ecs_vs_lambda_comparison.svg",
+                iconClass: "fa-solid fa-code-compare",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-lambda-euc",
+                title: "EUCにおけるAWS Lambdaの適用ユースケース図",
+                filename: "lambda_use_cases_for_euc.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "ユースケース",
+                desc: "データ処理、バッチ処理、自動アラート生成など、社内エンドユーザー（EUC）が作成する小規模アプリや自動化ロジックにおいて、AWS Lambdaをどのように効果的・安価に適用できるかを示すケース図。",
+                tags: ["Lambda", "EUC", "サーバーレス", "自動化"],
+                fileUrl: "./svg/lambda_use_cases_for_euc.svg",
+                iconClass: "fa-solid fa-lightbulb",
+                catColorClass: "cat-diagram"
+            },
+            {
+                id: "diag-request-journey",
+                title: "Webリクエスト伝送フロー解説図",
+                filename: "request_journey_steps.svg",
+                type: "svg",
+                category: "architecture",
+                catBadge: "インフラ構成図",
+                desc: "クライアントのHTTP/HTTPSリクエストが、リバースプロキシ（Caddy）、アプリケーションレイヤー（FastAPI/Next.jsなど）を経由し、データベース（PostgreSQL）へ通信して戻るまでの処理順序図。",
+                tags: ["通信フロー", "Caddy", "TCP/IP", "Web通信"],
+                fileUrl: "./svg/request_journey_steps.svg",
+                iconClass: "fa-solid fa-arrow-trend-up",
+                catColorClass: "cat-diagram"
+            },
+
+            // PowerPoint Files
+            {
+                id: "aws-proposal-pptx",
+                title: "AWS活用 提案書 PowerPoint原本",
+                filename: "AWS_移行提案書_情報システム部門.pptx",
+                type: "pptx",
+                category: "proposal-guide",
+                catBadge: "資料原本",
+                desc: "「クラウド移行・AWS活用 情報システム部門提案書」のプレゼンテーション用PowerPointオリジナルファイル。社内プレゼン、会議資料、上申資料の作成時にダウンロードして自由に変更・活用いただけます。",
+                tags: ["PPTX", "提案資料", "IT上申", "ダウンロード"],
+                fileUrl: "./pptx/AWS_移行提案書_情報システム部門.pptx",
+                iconClass: "fa-solid fa-file-powerpoint",
+                catColorClass: "cat-pptx"
+            }
+        ];
+
+        // DOM Elements
+        const themeToggle = document.getElementById('theme-toggle');
+        const searchInput = document.getElementById('search-input');
+        const filterTabs = document.getElementById('filter-tabs');
+        const resourceGrid = document.getElementById('resource-grid');
+
+        // Modal Viewer Elements
+        const viewerModal = document.getElementById('viewer-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalImage = document.getElementById('modal-image');
+        const modalDescription = document.getElementById('modal-description');
+        const modalLinkOpen = document.getElementById('modal-link-open');
+        const modalClose = document.getElementById('modal-close');
+        const modalZoomIn = document.getElementById('modal-zoom-in');
+        const modalZoomOut = document.getElementById('modal-zoom-out');
+        const modalZoomReset = document.getElementById('modal-zoom-reset');
+        const modalBody = document.getElementById('modal-body');
+        const modalViewport = document.getElementById('modal-viewport');
+
+        // State Variables
+        let currentFilter = 'all';
+        let searchQuery = '';
+        let zoomScale = 1;
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let translateX = 0, translateY = 0;
+
+        // Initialize Theme
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // Toggle Theme
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        });
+
+        // Initialize Portal and Stats
+        function initPortal() {
+            initTheme();
+            renderStats();
+            renderCards();
+        }
+
+        // Calculate and Render Statistics
+        function renderStats() {
+            const docCount = resources.filter(r => r.type === 'html').length;
+            const diagramCount = resources.filter(r => r.type === 'svg').length;
+            const pptxCount = resources.filter(r => r.type === 'pptx').length;
+            const totalCount = resources.length;
+
+            animateCount('stat-docs', docCount);
+            animateCount('stat-diagrams', diagramCount);
+            animateCount('stat-presentations', pptxCount);
+            animateCount('stat-all', totalCount);
+        }
+
+        // Animate counter effect
+        function animateCount(id, targetVal) {
+            const el = document.querySelector(`#${id} span`) || document.getElementById(id);
+            if (!el) return;
+            
+            let current = 0;
+            const duration = 600;
+            const stepTime = Math.max(Math.floor(duration / targetVal), 30);
+            
+            if (targetVal === 0) {
+                el.innerHTML = `<span>0</span>`;
+                return;
+            }
+
+            const timer = setInterval(() => {
+                current += 1;
+                el.innerHTML = `<span>${current}</span>`;
+                if (current >= targetVal) {
+                    clearInterval(timer);
+                }
+            }, stepTime);
+        }
+
+        // Render Resource Cards based on filter and search
+        function renderCards() {
+            resourceGrid.innerHTML = '';
+            
+            const filtered = resources.filter(item => {
+                // Filter by category tabs
+                let matchesCategory = true;
+                if (currentFilter !== 'all') {
+                    if (currentFilter === 'proposal-guide') {
+                        // Docs or PPTX files
+                        matchesCategory = item.category === 'proposal-guide' || item.type === 'pptx';
+                    } else if (currentFilter === 'architecture') {
+                        matchesCategory = item.category === 'architecture';
+                    } else if (currentFilter === 'roadmap') {
+                        matchesCategory = item.category === 'roadmap';
+                    }
+                }
+
+                // Filter by search text
+                let matchesSearch = true;
+                if (searchQuery) {
+                    const query = searchQuery.toLowerCase();
+                    const titleMatch = item.title.toLowerCase().includes(query);
+                    const descMatch = item.desc.toLowerCase().includes(query);
+                    const tagMatch = item.tags.some(tag => tag.toLowerCase().includes(query));
+                    const fileMatch = item.filename.toLowerCase().includes(query);
+                    matchesSearch = titleMatch || descMatch || tagMatch || fileMatch;
+                }
+
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                resourceGrid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 48px; background: var(--glass-bg); border: 1px solid var(--card-border); border-radius: 16px;">
+                        <i class="fa-solid fa-box-open" style="font-size: 32px; color: var(--text-muted); margin-bottom: 12px;"></i>
+                        <p style="color: var(--text-secondary); font-size: 14px;">該当するリソースが見つかりませんでした。別のキーワードでお試しください。</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const card = document.createElement('article');
+                card.className = 'resource-card';
+                card.id = `card-${item.id}`;
+                
+                // Construct tags HTML
+                const tagsHTML = item.tags.map(t => `<span class="tag">${t}</span>`).join('');
+                
+                // Action buttons based on file type
+                let actionButtonsHTML = '';
+                if (item.type === 'svg') {
+                    actionButtonsHTML = `
+                        <button onclick="openSvgViewer('${item.fileUrl}', '${item.title}', '${item.desc}')" class="card-btn btn-primary" id="btn-preview-${item.id}">
+                            <i class="fa-solid fa-eye"></i> プレビュー
+                        </button>
+                        <a href="${item.fileUrl}" target="_blank" class="card-btn btn-secondary" id="btn-open-${item.id}">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> 直接開く
+                        </a>
+                    `;
+                } else if (item.type === 'pptx') {
+                    actionButtonsHTML = `
+                        <a href="${item.fileUrl}" download class="card-btn btn-primary" id="btn-download-${item.id}">
+                            <i class="fa-solid fa-file-arrow-down"></i> ダウンロード
+                        </a>
+                    `;
+                } else {
+                    // HTML Document
+                    actionButtonsHTML = `
+                        <a href="${item.fileUrl}" target="_blank" class="card-btn btn-primary" id="btn-read-${item.id}">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i> ドキュメントを読む
+                        </a>
+                    `;
+                }
+
+                // Header badge classes
+                let badgeClass = 'badge-cat-proposal';
+                if (item.type === 'svg') {
+                    badgeClass = 'badge-cat-diagram';
+                } else if (item.type === 'pptx') {
+                    badgeClass = 'badge-cat-pptx';
+                } else if (item.category === 'proposal-guide') {
+                    badgeClass = 'badge-cat-guide';
+                }
+
+                card.innerHTML = `
+                    <div class="card-header">
+                        <div class="card-icon-wrapper ${item.catColorClass}">
+                            <i class="${item.iconClass}"></i>
+                        </div>
+                        <div class="badge-group">
+                            <span class="card-badge ${badgeClass}">${item.catBadge}</span>
+                            <span class="card-badge badge-type">${item.type.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <h2 class="card-title">${item.title}</h2>
+                    <p class="card-desc">${item.desc}</p>
+                    <div class="card-tags">
+                        ${tagsHTML}
+                    </div>
+                    <div class="card-footer">
+                        ${actionButtonsHTML}
+                    </div>
+                `;
+                resourceGrid.appendChild(card);
+            });
+        }
+
+        // Filter tabs click handlers
+        filterTabs.addEventListener('click', (e) => {
+            const btn = e.target.closest('.tab-btn');
+            if (!btn) return;
+
+            // Update active states
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            // Apply filter
+            currentFilter = btn.dataset.filter;
+            renderCards();
+        });
+
+        // Search inputs change handlers
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value;
+            renderCards();
+        });
+
+        // Modal Svg Viewer Functions
+        function openSvgViewer(url, title, description) {
+            modalTitle.innerText = title;
+            modalImage.src = url;
+            modalDescription.innerText = description;
+            modalLinkOpen.href = url;
+            
+            // Reset position & zoom
+            zoomScale = 1;
+            translateX = 0;
+            translateY = 0;
+            updateViewportTransform();
+
+            viewerModal.classList.add('open');
+            document.body.style.overflow = 'hidden'; // Lock background scroll
+        }
+
+        function closeSvgViewer() {
+            viewerModal.classList.remove('open');
+            document.body.style.overflow = ''; // Unlock background scroll
+        }
+
+        modalClose.addEventListener('click', closeSvgViewer);
+        viewerModal.addEventListener('click', (e) => {
+            if (e.target === viewerModal) closeSvgViewer();
+        });
+
+        // Zoom & Pan Functions
+        function updateViewportTransform() {
+            modalViewport.style.transform = `translate(${translateX}px, ${translateY}px) scale(${zoomScale})`;
+        }
+
+        modalZoomIn.addEventListener('click', () => {
+            if (zoomScale < 5) {
+                zoomScale += 0.25;
+                updateViewportTransform();
+            }
+        });
+
+        modalZoomOut.addEventListener('click', () => {
+            if (zoomScale > 0.5) {
+                zoomScale -= 0.25;
+                updateViewportTransform();
+            }
+        });
+
+        modalZoomReset.addEventListener('click', () => {
+            zoomScale = 1;
+            translateX = 0;
+            translateY = 0;
+            updateViewportTransform();
+        });
+
+        // Panning operations inside modal-body
+        modalBody.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            modalBody.style.cursor = 'grabbing';
+            startX = e.clientX - translateX;
+            startY = e.clientY - translateY;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isDragging) return;
+            translateX = e.clientX - startX;
+            translateY = e.clientY - startY;
+            updateViewportTransform();
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+            modalBody.style.cursor = 'grab';
+        });
+
+        // Wheel Zoom Support
+        modalBody.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            const delta = e.deltaY > 0 ? -0.1 : 0.1;
+            zoomScale = Math.min(Math.max(zoomScale + delta, 0.4), 6);
+            updateViewportTransform();
+        }, { passive: false });
+
+        // Touch gestures for mobile zoom/pan
+        let touchStartDist = 0;
+        modalBody.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 1) {
+                isDragging = true;
+                startX = e.touches[0].clientX - translateX;
+                startY = e.touches[0].clientY - translateY;
+            } else if (e.touches.length === 2) {
+                touchStartDist = getTouchDistance(e.touches);
+            }
+        });
+
+        modalBody.addEventListener('touchmove', (e) => {
+            if (isDragging && e.touches.length === 1) {
+                translateX = e.touches[0].clientX - startX;
+                translateY = e.touches[0].clientY - startY;
+                updateViewportTransform();
+            } else if (e.touches.length === 2) {
+                const dist = getTouchDistance(e.touches);
+                const delta = (dist - touchStartDist) * 0.01;
+                zoomScale = Math.min(Math.max(zoomScale + delta, 0.4), 6);
+                touchStartDist = dist;
+                updateViewportTransform();
+            }
+        });
+
+        modalBody.addEventListener('touchend', () => {
+            isDragging = false;
+        });
+
+        function getTouchDistance(touches) {
+            const dx = touches[0].clientX - touches[1].clientX;
+            const dy = touches[0].clientY - touches[1].clientY;
+            return Math.sqrt(dx * dx + dy * dy);
+        }
+
+        // Initialize portal on load
+        window.addEventListener('DOMContentLoaded', initPortal);
+    </script>
+</body>
+</html>
